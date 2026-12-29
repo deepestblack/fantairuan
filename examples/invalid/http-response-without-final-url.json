@@ -1,0 +1,14 @@
+{
+  "description": "http.request 响应必须给出 final_url，插件据此发现站点新域名",
+  "schema": "urn:tvmax:schema:host-capability/models#/$defs/HttpRequestRequestOutput",
+  "instance": {
+    "status": 200,
+    "headers": {},
+    "body_base64": ""
+  },
+  "expect": {
+    "keyword": "required",
+    "path": "",
+    "property": "final_url"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "description": "页码模式结果不得返回 next_cursor",
+  "schema": "urn:tvmax:schema:common/protocol#/$defs/WasmInvokeResponse",
+  "instance": {
+    "result": {
+      "items": [
+        {
+          "external_id": "12345",
+          "title": "三体",
+          "kind": "series",
+          "year": 2023,
+          "cover_url": "https://img.example.com/12345.jpg"
+        }
+      ],
+      "total": 1,
+      "has_more": false,
+      "next_cursor": "n1"
+    }
+  },
+  "result_schema": "urn:tvmax:schema:vod-spider-protocol/methods#/$defs/SearchResult",
+  "expect": {
+    "keyword": "not",
+    "path": "/result"
+  }
+}

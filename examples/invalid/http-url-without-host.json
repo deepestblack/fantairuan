@@ -1,0 +1,29 @@
+{
+  "description": "HttpUri 必须带主机名",
+  "schema": "urn:tvmax:schema:host-capability/models#/$defs/HostCapabilityInvokeRequest",
+  "instance": {
+    "params": {
+      "context": {
+        "trace_id": "t-91c0",
+        "deadline_unix_ms": 1764000110000,
+        "source_id": "src_01HZY..."
+      },
+      "input": {
+        "capability": "http.request",
+        "operation": "request",
+        "input": {
+          "method": "GET",
+          "url": "https://",
+          "headers": {
+            "Accept": "application/json"
+          },
+          "timeout_ms": 8000
+        }
+      }
+    }
+  },
+  "expect": {
+    "keyword": "pattern",
+    "path": "/params/input/input/url"
+  }
+}

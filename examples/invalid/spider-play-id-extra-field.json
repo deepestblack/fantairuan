@@ -1,0 +1,14 @@
+{
+  "description": "spider_play_id 不得填写 uri",
+  "schema": "urn:tvmax:schema:vod-domain/models#/$defs/ResourceRef",
+  "instance": {
+    "id": "r1",
+    "kind": "spider_play_id",
+    "external_id": "p1",
+    "uri": "https://x.example.com/v"
+  },
+  "expect": {
+    "keyword": "not",
+    "path": ""
+  }
+}

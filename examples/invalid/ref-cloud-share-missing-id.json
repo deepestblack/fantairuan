@@ -1,0 +1,14 @@
+{
+  "description": "cloud_share 必须有 cloud_resource_id",
+  "schema": "urn:tvmax:schema:vod-domain/models#/$defs/ResourceRef",
+  "instance": {
+    "id": "r1",
+    "kind": "cloud_share",
+    "provider": "quark"
+  },
+  "expect": {
+    "keyword": "required",
+    "path": "",
+    "property": "cloud_resource_id"
+  }
+}

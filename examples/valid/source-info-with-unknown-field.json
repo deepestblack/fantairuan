@@ -1,0 +1,20 @@
+{
+  "description": "source-info-with-unknown-field",
+  "schema": "urn:tvmax:schema:vod-domain/models#/$defs/SourceInfo",
+  "instance": {
+    "source_id": "src_1",
+    "name": "Foo 影视",
+    "source_definition_id": "foo",
+    "capabilities": [
+      "home",
+      "search"
+    ],
+    "search": {
+      "supported": true
+    },
+    "episode_loading": "eager",
+    "x_added_in_1_1": {
+      "any": "thing"
+    }
+  }
+}

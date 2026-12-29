@@ -1,0 +1,12 @@
+{
+  "description": "framework.md 附录 C：error.code 必须是整数",
+  "schema": "urn:tvmax:schema:common/protocol#/$defs/WasmError",
+  "instance": {
+    "code": "-32000",
+    "message": "x"
+  },
+  "expect": {
+    "keyword": "type",
+    "path": "/code"
+  }
+}

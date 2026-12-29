@@ -1,0 +1,835 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:tvmax:schema:clouddrive-provider-protocol/methods",
+  "title": "TVMax plugin protocol: CloudDrive provider methods",
+  "$comment": "Schema 基线 1.0.0；插件实现的云盘 Provider 协议。Host 只在 Descriptor 声明 clouddrive 后下发 clouddrive.* 方法。",
+  "x-methods": {
+    "clouddrive.share.parse": {
+      "input": "#/$defs/ParseShareInput",
+      "result": "#/$defs/ParseShareResult",
+      "method_timeout_ms": 20000
+    },
+    "clouddrive.files.list": {
+      "input": "#/$defs/ListFilesInput",
+      "result": "#/$defs/ListFilesResult",
+      "method_timeout_ms": 20000
+    },
+    "clouddrive.files.metadata": {
+      "input": "#/$defs/FileInput",
+      "result": "#/$defs/ProviderFile",
+      "method_timeout_ms": 20000
+    },
+    "clouddrive.files.playback": {
+      "input": "#/$defs/PlaybackInput",
+      "result": "#/$defs/PlaybackResult",
+      "method_timeout_ms": 30000
+    },
+    "clouddrive.files.download": {
+      "input": "#/$defs/PlaybackInput",
+      "result": "#/$defs/PlaybackResult",
+      "method_timeout_ms": 30000
+    },
+    "clouddrive.auth.start": {
+      "input": "#/$defs/StartAuthorizationInput",
+      "result": "#/$defs/AuthorizationSession",
+      "method_timeout_ms": 20000
+    },
+    "clouddrive.auth.poll": {
+      "input": "#/$defs/PollAuthorizationInput",
+      "result": "#/$defs/PollAuthorizationResult",
+      "method_timeout_ms": 20000
+    },
+    "clouddrive.auth.complete": {
+      "input": "#/$defs/CompleteAuthorizationInput",
+      "result": "#/$defs/CompleteAuthorizationResult",
+      "method_timeout_ms": 20000
+    },
+    "clouddrive.auth.refresh": {
+      "input": "#/$defs/CredentialInput",
+      "result": "#/$defs/CredentialResult",
+      "method_timeout_ms": 20000
+    },
+    "clouddrive.account.status": {
+      "input": "#/$defs/CredentialInput",
+      "result": "#/$defs/AccountStatusResult",
+      "method_timeout_ms": 20000
+    },
+    "clouddrive.account.revoke": {
+      "input": "#/$defs/CredentialInput",
+      "result": "#/$defs/RevokeResult",
+      "method_timeout_ms": 20000
+    },
+    "clouddrive.share.save": {
+      "input": "#/$defs/SaveShareInput",
+      "result": "#/$defs/SaveShareResult",
+      "method_timeout_ms": 30000
+    },
+    "clouddrive.transfer.clean": {
+      "input": "#/$defs/CleanTransferInput",
+      "result": "#/$defs/CleanTransferResult",
+      "method_timeout_ms": 30000
+    },
+    "clouddrive.subtitles.list": {
+      "input": "#/$defs/FileInput",
+      "result": "#/$defs/SubtitleListResult",
+      "method_timeout_ms": 20000
+    }
+  },
+  "$defs": {
+    "ProviderInput": {
+      "type": "object",
+      "properties": {
+        "provider_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "插件本地 Provider ID，不含宿主 plugin_id/ 前缀"
+        }
+      },
+      "required": [
+        "provider_id"
+      ],
+      "additionalProperties": false
+    },
+    "ProviderAccount": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "provider": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "display_name": {
+          "type": "string",
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "id",
+        "provider"
+      ],
+      "additionalProperties": false
+    },
+    "Credential": {
+      "type": "object",
+      "properties": {
+        "access_token": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16384
+        },
+        "refresh_token": {
+          "type": "string",
+          "maxLength": 16384
+        },
+        "token_type": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "scope": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "maxItems": 64
+        },
+        "expires_at": {
+          "type": "integer"
+        },
+        "extra": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 4096
+          },
+          "maxProperties": 64
+        }
+      },
+      "required": [
+        "access_token"
+      ],
+      "additionalProperties": false
+    },
+    "CredentialInput": {
+      "type": "object",
+      "properties": {
+        "provider_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "account": {
+          "$ref": "#/$defs/ProviderAccount"
+        },
+        "credential": {
+          "$ref": "#/$defs/Credential"
+        }
+      },
+      "required": [
+        "provider_id",
+        "credential"
+      ],
+      "additionalProperties": false
+    },
+    "ProviderFile": {
+      "type": "object",
+      "properties": {
+        "vendor_file_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "parent_vendor_file_id": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 1024
+        },
+        "is_directory": {
+          "type": "boolean"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mime_type": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "modified_at": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "vendor_file_id"
+      ],
+      "additionalProperties": true
+    },
+    "Share": {
+      "type": "object",
+      "properties": {
+        "provider": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "cloud_resource_id": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "share_url": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "root_vendor_file_id": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "password": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "requires_password": {
+          "type": "boolean"
+        },
+        "expires_at": {
+          "type": "integer"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ParseShareInput": {
+      "type": "object",
+      "properties": {
+        "provider_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "account": {
+          "$ref": "#/$defs/ProviderAccount"
+        },
+        "credential": {
+          "$ref": "#/$defs/Credential"
+        },
+        "share_url": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "password": {
+          "type": "string",
+          "maxLength": 256
+        }
+      },
+      "required": [
+        "provider_id",
+        "share_url"
+      ],
+      "additionalProperties": false
+    },
+    "ParseShareResult": {
+      "type": "object",
+      "properties": {
+        "root_file_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "requires_password": {
+          "type": "boolean"
+        },
+        "expires_at": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "root_file_id"
+      ],
+      "additionalProperties": true
+    },
+    "ListFilesInput": {
+      "type": "object",
+      "properties": {
+        "provider_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "account": {
+          "$ref": "#/$defs/ProviderAccount"
+        },
+        "credential": {
+          "$ref": "#/$defs/Credential"
+        },
+        "share": {
+          "$ref": "#/$defs/Share"
+        },
+        "parent_vendor_file_id": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "cursor": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 500
+        }
+      },
+      "required": [
+        "provider_id",
+        "share"
+      ],
+      "additionalProperties": false
+    },
+    "ListFilesResult": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ProviderFile"
+          },
+          "maxItems": 1000
+        },
+        "next_cursor": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "items"
+      ],
+      "additionalProperties": true
+    },
+    "FileInput": {
+      "type": "object",
+      "properties": {
+        "provider_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "account": {
+          "$ref": "#/$defs/ProviderAccount"
+        },
+        "credential": {
+          "$ref": "#/$defs/Credential"
+        },
+        "share": {
+          "$ref": "#/$defs/Share"
+        },
+        "vendor_file_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        }
+      },
+      "required": [
+        "provider_id",
+        "share",
+        "vendor_file_id"
+      ],
+      "additionalProperties": false
+    },
+    "PlaybackInput": {
+      "type": "object",
+      "properties": {
+        "provider_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "account": {
+          "$ref": "#/$defs/ProviderAccount"
+        },
+        "credential": {
+          "$ref": "#/$defs/Credential"
+        },
+        "share": {
+          "$ref": "#/$defs/Share"
+        },
+        "vendor_file_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "prefer_transcode": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "provider_id",
+        "share",
+        "vendor_file_id"
+      ],
+      "additionalProperties": false
+    },
+    "PlaybackResult": {
+      "type": "object",
+      "properties": {
+        "protocol": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "url": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16384
+        },
+        "headers": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 4096
+          },
+          "maxProperties": 32
+        },
+        "mime_type": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "expires_at": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "url"
+      ],
+      "additionalProperties": true
+    },
+    "StartAuthorizationInput": {
+      "type": "object",
+      "properties": {
+        "provider_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "account": {
+          "$ref": "#/$defs/ProviderAccount"
+        },
+        "credential": {
+          "$ref": "#/$defs/Credential"
+        },
+        "method": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "options": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 4096
+          },
+          "maxProperties": 32
+        }
+      },
+      "required": [
+        "provider_id",
+        "method"
+      ],
+      "additionalProperties": false
+    },
+    "AuthorizationSession": {
+      "type": "object",
+      "properties": {
+        "method": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "authorization_url": {
+          "type": "string",
+          "maxLength": 16384
+        },
+        "user_code": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "qr_code": {
+          "type": "string",
+          "maxLength": 1048576
+        },
+        "expires_at": {
+          "type": "integer"
+        },
+        "state": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 4096
+          },
+          "maxProperties": 32
+        }
+      },
+      "additionalProperties": true
+    },
+    "PollAuthorizationInput": {
+      "type": "object",
+      "properties": {
+        "provider_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "account": {
+          "$ref": "#/$defs/ProviderAccount"
+        },
+        "credential": {
+          "$ref": "#/$defs/Credential"
+        },
+        "session": {
+          "$ref": "#/$defs/AuthorizationSession"
+        }
+      },
+      "required": [
+        "provider_id",
+        "session"
+      ],
+      "additionalProperties": false
+    },
+    "PollAuthorizationResult": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "enum": [
+            "waiting",
+            "scanned",
+            "confirmed",
+            "expired",
+            "cancelled"
+          ]
+        }
+      },
+      "required": [
+        "state"
+      ],
+      "additionalProperties": true
+    },
+    "CompleteAuthorizationInput": {
+      "type": "object",
+      "properties": {
+        "provider_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "account": {
+          "$ref": "#/$defs/ProviderAccount"
+        },
+        "credential": {
+          "$ref": "#/$defs/Credential"
+        },
+        "method": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "session": {
+          "$ref": "#/$defs/AuthorizationSession"
+        },
+        "input": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 16384
+          },
+          "maxProperties": 64
+        }
+      },
+      "required": [
+        "provider_id",
+        "session"
+      ],
+      "additionalProperties": false
+    },
+    "CompleteAuthorizationResult": {
+      "type": "object",
+      "properties": {
+        "credential": {
+          "$ref": "#/$defs/Credential"
+        },
+        "provider_user_id": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "display_name": {
+          "type": "string",
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "credential"
+      ],
+      "additionalProperties": true
+    },
+    "CredentialResult": {
+      "type": "object",
+      "properties": {
+        "credential": {
+          "$ref": "#/$defs/Credential"
+        }
+      },
+      "required": [
+        "credential"
+      ],
+      "additionalProperties": true
+    },
+    "AccountStatusResult": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "authorized",
+            "expired",
+            "reauth_required",
+            "revoked",
+            "error"
+          ]
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "additionalProperties": true
+    },
+    "RevokeResult": {
+      "type": "object",
+      "properties": {
+        "revoked": {
+          "const": true
+        }
+      },
+      "required": [
+        "revoked"
+      ],
+      "additionalProperties": true
+    },
+    "SaveShareInput": {
+      "type": "object",
+      "properties": {
+        "provider_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "account": {
+          "$ref": "#/$defs/ProviderAccount"
+        },
+        "credential": {
+          "$ref": "#/$defs/Credential"
+        },
+        "share": {
+          "$ref": "#/$defs/Share"
+        },
+        "parent_vendor_file_id": {
+          "type": "string",
+          "maxLength": 512
+        }
+      },
+      "required": [
+        "provider_id",
+        "share"
+      ],
+      "additionalProperties": false
+    },
+    "SaveShareResult": {
+      "type": "object",
+      "properties": {
+        "vendor_file_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 1024
+        },
+        "expires_at": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "vendor_file_id"
+      ],
+      "additionalProperties": true
+    },
+    "CleanTransferInput": {
+      "type": "object",
+      "properties": {
+        "provider_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "account": {
+          "$ref": "#/$defs/ProviderAccount"
+        },
+        "credential": {
+          "$ref": "#/$defs/Credential"
+        },
+        "dirs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "maxItems": 16
+        }
+      },
+      "required": [
+        "provider_id"
+      ],
+      "additionalProperties": false
+    },
+    "CleanTransferResult": {
+      "type": "object",
+      "properties": {
+        "folder": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "found": {
+          "type": "boolean"
+        },
+        "deleted": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 1024
+        }
+      },
+      "additionalProperties": true
+    },
+    "SubtitleListResult": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SubtitleTrack"
+          },
+          "maxItems": 64
+        }
+      },
+      "required": [
+        "items"
+      ],
+      "additionalProperties": true
+    },
+    "SubtitleTrack": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "language": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "format": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "url": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16384
+        },
+        "headers": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 4096
+          },
+          "maxProperties": 32
+        },
+        "expires_at": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "url"
+      ],
+      "additionalProperties": true
+    }
+  }
+}

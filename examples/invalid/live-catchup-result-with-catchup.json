@@ -1,0 +1,16 @@
+{
+  "description": "resolve_catchup 结果不含 catch_up",
+  "schema": "urn:tvmax:schema:live-provider-protocol/methods#/$defs/ResolveCatchUpResult",
+  "instance": {
+    "streams": [],
+    "refresh_supported": false,
+    "catch_up": {
+      "mode": "shift",
+      "window_ms": 1
+    }
+  },
+  "expect": {
+    "keyword": "not",
+    "path": ""
+  }
+}

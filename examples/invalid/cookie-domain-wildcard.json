@@ -1,0 +1,15 @@
+{
+  "description": "Cookie 操作的 domain 不得使用通配",
+  "schema": "urn:tvmax:schema:host-capability/models#/$defs/CapabilityRequest",
+  "instance": {
+    "capability": "session.cookie.read",
+    "operation": "get",
+    "input": {
+      "domain": "*.example.com"
+    }
+  },
+  "expect": {
+    "keyword": "pattern",
+    "path": "/input/domain"
+  }
+}

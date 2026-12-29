@@ -1,0 +1,296 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:tvmax:schema:live-domain/models",
+  "title": "TVMax Live domain models",
+  "$comment": "Schema 基线 1.0.0；见 framework.md §22.6、§22.8。协议线路上的频道、分组、节目 ID 一律为 Provider 的 external_id",
+  "$defs": {
+    "LiveCapabilityId": {
+      "enum": [
+        "live_catalog",
+        "live_resolve",
+        "epg",
+        "catch_up",
+        "stream_refresh"
+      ],
+      "description": "§22.5；与 VOD 能力 ID 不混用"
+    },
+    "LiveSourceInfo": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "input_formats": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          },
+          "maxItems": 16,
+          "uniqueItems": true
+        },
+        "capabilities": {
+          "allOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/LiveCapabilityId"
+              },
+              "maxItems": 16,
+              "uniqueItems": true
+            },
+            {
+              "contains": {
+                "const": "live_catalog"
+              }
+            },
+            {
+              "contains": {
+                "const": "live_resolve"
+              }
+            }
+          ],
+          "description": "必须包含 live_catalog 与 live_resolve"
+        },
+        "limits": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "name",
+        "capabilities"
+      ],
+      "additionalProperties": true
+    },
+    "LiveChannel": {
+      "type": "object",
+      "properties": {
+        "external_id": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "number": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "logo_url": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/HttpUri"
+        },
+        "group_external_id": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Id"
+        },
+        "epg_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "aliases": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "maxItems": 32
+        }
+      },
+      "required": [
+        "external_id",
+        "name"
+      ],
+      "additionalProperties": true
+    },
+    "LiveGroup": {
+      "type": "object",
+      "properties": {
+        "external_id": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "order": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "external_id",
+        "name",
+        "order"
+      ],
+      "additionalProperties": true
+    },
+    "EPGProgram": {
+      "type": "object",
+      "properties": {
+        "external_id": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Id"
+        },
+        "channel_external_id": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Id"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "start_at": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Timestamp"
+        },
+        "end_at": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Timestamp"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 8192
+        },
+        "category": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "channel_external_id",
+        "title",
+        "start_at",
+        "end_at"
+      ],
+      "additionalProperties": true,
+      "description": "end_at 必须严格大于 start_at：JSON Schema 无法比较，由 Host 领域校验执行（§22.19）"
+    },
+    "LiveStreamProtocol": {
+      "enum": [
+        "hls",
+        "mpegts",
+        "rtsp",
+        "rtmp",
+        "dash",
+        "other"
+      ]
+    },
+    "LiveStream": {
+      "type": "object",
+      "properties": {
+        "stream_id": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Id"
+        },
+        "protocol": {
+          "$ref": "#/$defs/LiveStreamProtocol"
+        },
+        "url": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/MediaUri"
+        },
+        "headers": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Headers"
+        },
+        "expires_at": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Timestamp"
+        },
+        "priority": {
+          "type": "integer"
+        },
+        "user_agent": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "metadata": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Metadata"
+        }
+      },
+      "required": [
+        "stream_id",
+        "protocol",
+        "priority"
+      ],
+      "additionalProperties": false,
+      "description": "Host 内部模型，URL/Header 不得返回 UI"
+    },
+    "CatchUpCapability": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "enum": [
+            "shift",
+            "append",
+            "flussonic",
+            "provider"
+          ]
+        },
+        "window_ms": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/DurationMs"
+        }
+      },
+      "required": [
+        "mode",
+        "window_ms"
+      ],
+      "additionalProperties": true
+    },
+    "ResolveChannelResult": {
+      "type": "object",
+      "properties": {
+        "streams": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LiveStream"
+          },
+          "maxItems": 32
+        },
+        "refresh_supported": {
+          "type": "boolean"
+        },
+        "catch_up": {
+          "$ref": "#/$defs/CatchUpCapability"
+        }
+      },
+      "required": [
+        "streams",
+        "refresh_supported"
+      ],
+      "additionalProperties": true
+    },
+    "ResolveCatchUpResult": {
+      "type": "object",
+      "properties": {
+        "streams": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LiveStream"
+          },
+          "maxItems": 32
+        },
+        "refresh_supported": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "streams",
+        "refresh_supported"
+      ],
+      "additionalProperties": true,
+      "description": "live.playback.resolve_catchup 的结果：streams 为回看流，不含 catch_up",
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "catch_up"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+plugin.wasm
+dist/
+*.test
+*.zip
+.DS_Store
+coverage.*

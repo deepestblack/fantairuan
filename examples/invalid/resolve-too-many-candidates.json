@@ -1,0 +1,139 @@
+{
+  "description": "候选数上限 20",
+  "schema": "urn:tvmax:schema:vod-spider-protocol/methods#/$defs/ResolveResult",
+  "instance": {
+    "kind": "candidates",
+    "candidates": [
+      {
+        "id": "c0",
+        "protocol": "hls",
+        "delivery": "direct",
+        "url": "https://x.example.com/a.m3u8"
+      },
+      {
+        "id": "c1",
+        "protocol": "hls",
+        "delivery": "direct",
+        "url": "https://x.example.com/a.m3u8"
+      },
+      {
+        "id": "c2",
+        "protocol": "hls",
+        "delivery": "direct",
+        "url": "https://x.example.com/a.m3u8"
+      },
+      {
+        "id": "c3",
+        "protocol": "hls",
+        "delivery": "direct",
+        "url": "https://x.example.com/a.m3u8"
+      },
+      {
+        "id": "c4",
+        "protocol": "hls",
+        "delivery": "direct",
+        "url": "https://x.example.com/a.m3u8"
+      },
+      {
+        "id": "c5",
+        "protocol": "hls",
+        "delivery": "direct",
+        "url": "https://x.example.com/a.m3u8"
+      },
+      {
+        "id": "c6",
+        "protocol": "hls",
+        "delivery": "direct",
+        "url": "https://x.example.com/a.m3u8"
+      },
+      {
+        "id": "c7",
+        "protocol": "hls",
+        "delivery": "direct",
+        "url": "https://x.example.com/a.m3u8"
+      },
+      {
+        "id": "c8",
+        "protocol": "hls",
+        "delivery": "direct",
+        "url": "https://x.example.com/a.m3u8"
+      },
+      {
+        "id": "c9",
+        "protocol": "hls",
+        "delivery": "direct",
+        "url": "https://x.example.com/a.m3u8"
+      },
+      {
+        "id": "c10",
+        "protocol": "hls",
+        "delivery": "direct",
+        "url": "https://x.example.com/a.m3u8"
+      },
+      {
+        "id": "c11",
+        "protocol": "hls",
+        "delivery": "direct",
+        "url": "https://x.example.com/a.m3u8"
+      },
+      {
+        "id": "c12",
+        "protocol": "hls",
+        "delivery": "direct",
+        "url": "https://x.example.com/a.m3u8"
+      },
+      {
+        "id": "c13",
+        "protocol": "hls",
+        "delivery": "direct",
+        "url": "https://x.example.com/a.m3u8"
+      },
+      {
+        "id": "c14",
+        "protocol": "hls",
+        "delivery": "direct",
+        "url": "https://x.example.com/a.m3u8"
+      },
+      {
+        "id": "c15",
+        "protocol": "hls",
+        "delivery": "direct",
+        "url": "https://x.example.com/a.m3u8"
+      },
+      {
+        "id": "c16",
+        "protocol": "hls",
+        "delivery": "direct",
+        "url": "https://x.example.com/a.m3u8"
+      },
+      {
+        "id": "c17",
+        "protocol": "hls",
+        "delivery": "direct",
+        "url": "https://x.example.com/a.m3u8"
+      },
+      {
+        "id": "c18",
+        "protocol": "hls",
+        "delivery": "direct",
+        "url": "https://x.example.com/a.m3u8"
+      },
+      {
+        "id": "c19",
+        "protocol": "hls",
+        "delivery": "direct",
+        "url": "https://x.example.com/a.m3u8"
+      },
+      {
+        "id": "c20",
+        "protocol": "hls",
+        "delivery": "direct",
+        "url": "https://x.example.com/a.m3u8"
+      }
+    ]
+  },
+  "expect": {
+    "keyword": "maxItems",
+    "path": "/candidates"
+  }
+}

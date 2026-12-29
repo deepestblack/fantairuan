@@ -1,0 +1,14 @@
+{
+  "description": "direct 必须有 url",
+  "schema": "urn:tvmax:schema:vod-domain/models#/$defs/VODMediaCandidate",
+  "instance": {
+    "id": "c1",
+    "protocol": "hls",
+    "delivery": "direct"
+  },
+  "expect": {
+    "keyword": "required",
+    "path": "",
+    "property": "url"
+  }
+}

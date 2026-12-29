@@ -1,0 +1,13 @@
+{
+  "description": "external_url 只能是 http/https",
+  "schema": "urn:tvmax:schema:vod-domain/models#/$defs/ResourceRef",
+  "instance": {
+    "id": "r1",
+    "kind": "external_url",
+    "uri": "ftp://x.example.com/v"
+  },
+  "expect": {
+    "keyword": "pattern",
+    "path": "/uri"
+  }
+}

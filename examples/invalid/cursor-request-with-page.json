@@ -1,0 +1,12 @@
+{
+  "description": "cursor 模式的分页请求不得带 page",
+  "schema": "urn:tvmax:schema:common/primitives#/$defs/PageRequestCursor",
+  "instance": {
+    "page": 1
+  },
+  "expect": {
+    "keyword": "additionalProperties",
+    "path": "",
+    "property": "page"
+  }
+}

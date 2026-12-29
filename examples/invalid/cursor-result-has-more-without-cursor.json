@@ -1,0 +1,13 @@
+{
+  "description": "cursor 模式 has_more=true 时必须有 next_cursor",
+  "schema": "urn:tvmax:schema:live-provider-protocol/methods#/$defs/GetChannelsResult",
+  "instance": {
+    "items": [],
+    "has_more": true
+  },
+  "expect": {
+    "keyword": "required",
+    "path": "",
+    "property": "next_cursor"
+  }
+}

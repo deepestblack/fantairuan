@@ -1,0 +1,10 @@
+{
+  "description": "candidate-direct-rtsp",
+  "schema": "urn:tvmax:schema:vod-domain/models#/$defs/VODMediaCandidate",
+  "instance": {
+    "id": "c4",
+    "protocol": "rtsp",
+    "delivery": "direct",
+    "url": "rtsp://cam.example.com:554/stream"
+  }
+}

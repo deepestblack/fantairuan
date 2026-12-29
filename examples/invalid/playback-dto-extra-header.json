@@ -1,0 +1,19 @@
+{
+  "description": "PlaybackSessionDTO 不得加入 Header 等字段",
+  "schema": "urn:tvmax:schema:host-capability/models#/$defs/PlaybackSessionDTO",
+  "instance": {
+    "session_id": "s",
+    "media_url": "http://127.0.0.1:1/s/x/m/1",
+    "expires_at": 1,
+    "state": "ready",
+    "media_type": "vod",
+    "headers": {
+      "Cookie": "a=b"
+    }
+  },
+  "expect": {
+    "keyword": "additionalProperties",
+    "path": "",
+    "property": "headers"
+  }
+}

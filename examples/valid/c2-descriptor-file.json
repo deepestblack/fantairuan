@@ -1,0 +1,74 @@
+{
+  "description": "framework.md 附录 C：c2-descriptor-file",
+  "schema": "urn:tvmax:schema:common/protocol#/$defs/PluginDescriptor",
+  "instance": {
+    "plugin_config_schema": {
+      "type": "object",
+      "properties": {}
+    },
+    "vod": {
+      "source_definitions": [
+        {
+          "id": "foo",
+          "name": "Foo 影视",
+          "homepage_url": "https://www.example.com",
+          "config_schema": {
+            "type": "object",
+            "properties": {
+              "cookie": {
+                "type": "string",
+                "secret": true
+              }
+            }
+          },
+          "capabilities": [
+            "home",
+            "catalog",
+            "filters",
+            "search",
+            "detail",
+            "resolve_play"
+          ],
+          "search": {
+            "supported": true
+          }
+        },
+        {
+          "id": "foo-kids",
+          "name": "Foo 少儿",
+          "config_schema": {
+            "type": "object",
+            "properties": {}
+          },
+          "capabilities": [
+            "home",
+            "catalog",
+            "detail",
+            "resolve_play"
+          ],
+          "search": {
+            "supported": false,
+            "note": "站点没有提供搜索接口"
+          }
+        }
+      ]
+    },
+    "live": {
+      "source_definitions": [
+        {
+          "id": "foo-live",
+          "name": "Foo 直播",
+          "config_schema": {
+            "type": "object",
+            "properties": {}
+          },
+          "capabilities": [
+            "live_catalog",
+            "live_resolve",
+            "epg"
+          ]
+        }
+      ]
+    }
+  }
+}

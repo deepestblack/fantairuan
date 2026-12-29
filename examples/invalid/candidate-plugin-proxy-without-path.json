@@ -1,0 +1,14 @@
+{
+  "description": "plugin_proxy 必须带 proxy_path",
+  "schema": "urn:tvmax:schema:vod-domain/models#/$defs/VODMediaCandidate",
+  "instance": {
+    "id": "c1",
+    "protocol": "hls",
+    "delivery": "plugin_proxy"
+  },
+  "expect": {
+    "keyword": "required",
+    "path": "",
+    "property": "proxy_path"
+  }
+}

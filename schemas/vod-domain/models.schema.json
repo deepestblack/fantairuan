@@ -1,0 +1,1368 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:tvmax:schema:vod-domain/models",
+  "title": "TVMax VOD domain models",
+  "$comment": "Schema 基线 1.0.0；见 framework.md §22.5、§22.7、§22.13",
+  "$defs": {
+    "VodCapabilityId": {
+      "enum": [
+        "home",
+        "catalog",
+        "cache_policy",
+        "filters",
+        "search",
+        "detail",
+        "play_sources",
+        "resolve_play",
+        "proxy",
+        "extension"
+      ],
+      "description": "§22.5；proxy（vod.proxy.handle）只供声明 runs_untrusted_code 的插件使用，Native 插件的网站声明 proxy 时 Host 拒绝安装（运行时校验）"
+    },
+    "SearchDeclaration": {
+      "type": "object",
+      "properties": {
+        "supported": {
+          "type": "boolean"
+        },
+        "note": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 256,
+          "description": "可选说明，例如「站点关闭了搜索」「需要登录后才能搜索」；UI 原样展示"
+        }
+      },
+      "required": [
+        "supported"
+      ],
+      "additionalProperties": true,
+      "description": "网站是否提供搜索，必须显式声明（§5.1）；supported=true 时 capabilities 必须含 search，false 时不得含"
+    },
+    "SourceInfo": {
+      "type": "object",
+      "properties": {
+        "source_id": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "base_url": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/HttpUri"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 2048
+        },
+        "icon_url": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/HttpUri"
+        },
+        "source_definition_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "capabilities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/VodCapabilityId"
+          },
+          "maxItems": 16,
+          "uniqueItems": true,
+          "description": "必须是所属 VodSourceDefinition.capabilities 的子集（运行时校验）"
+        },
+        "search": {
+          "$ref": "#/$defs/SearchDeclaration"
+        },
+        "episode_loading": {
+          "enum": [
+            "eager",
+            "lazy"
+          ]
+        },
+        "metadata": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Metadata"
+        }
+      },
+      "required": [
+        "source_id",
+        "name",
+        "source_definition_id",
+        "capabilities",
+        "search",
+        "episode_loading"
+      ],
+      "additionalProperties": true,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "search": {
+                "properties": {
+                  "supported": {
+                    "const": true
+                  }
+                }
+              }
+            },
+            "required": [
+              "search"
+            ]
+          },
+          "then": {
+            "properties": {
+              "capabilities": {
+                "contains": {
+                  "const": "search"
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "capabilities": {
+                "not": {
+                  "contains": {
+                    "const": "search"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "episode_loading": {
+                "const": "lazy"
+              }
+            },
+            "required": [
+              "episode_loading"
+            ]
+          },
+          "then": {
+            "properties": {
+              "capabilities": {
+                "contains": {
+                  "const": "play_sources"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Extension": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-z][a-z0-9_.-]*$"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1024
+        },
+        "input_schema": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "output_schema": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "id",
+        "input_schema",
+        "output_schema"
+      ],
+      "additionalProperties": true,
+      "description": "vod.extension.invoke 只能调用 PluginDescriptor.vod.extensions 中声明的扩展"
+    },
+    "Category": {
+      "type": "object",
+      "properties": {
+        "external_id": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "parent_external_id": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Id"
+        },
+        "order": {
+          "type": "integer"
+        },
+        "has_filters": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "external_id",
+        "name"
+      ],
+      "additionalProperties": true
+    },
+    "MediaKind": {
+      "enum": [
+        "movie",
+        "series",
+        "anime",
+        "variety",
+        "documentary",
+        "other"
+      ],
+      "description": "展示属性，不参与身份；未知值映射为 other，原值放 metadata"
+    },
+    "MediaItem": {
+      "type": "object",
+      "properties": {
+        "external_id": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Id"
+        },
+        "id_namespace": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 64,
+          "description": "外部 ID 命名空间，默认空；参与身份，必须长期稳定"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "subtitle": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 512
+        },
+        "kind": {
+          "$ref": "#/$defs/MediaKind"
+        },
+        "year": {
+          "type": "integer",
+          "minimum": 1800,
+          "maximum": 3000
+        },
+        "cover_url": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/HttpUri"
+        },
+        "play_url": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/HttpUri",
+          "description": "可选的直接播放地址；首页 banner 项提供后，即使插件未声明 resolve_play/play_sources 也可直接播放（§22.7）"
+        },
+        "rating": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 8192
+        },
+        "area": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "maxItems": 32
+        },
+        "genres": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "maxItems": 32
+        },
+        "metadata": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Metadata"
+        }
+      },
+      "required": [
+        "external_id",
+        "title",
+        "kind"
+      ],
+      "additionalProperties": true
+    },
+    "ResourceRef": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Id"
+        },
+        "kind": {
+          "enum": [
+            "spider_play_id",
+            "cloud_share",
+            "cloud_file",
+            "external_url",
+            "sniff_page"
+          ]
+        },
+        "provider": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "external_id": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Id"
+        },
+        "parent_id": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Id"
+        },
+        "uri": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Uri"
+        },
+        "parser_uri": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/HttpUri"
+        },
+        "cloud_resource_id": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Id"
+        },
+        "account_handle": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Id"
+        },
+        "metadata": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Metadata"
+        }
+      },
+      "required": [
+        "id",
+        "kind"
+      ],
+      "additionalProperties": false,
+      "description": "Metadata 不得承载 URI、提取码或凭证；表中未列出的字段不得填写",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "spider_play_id"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "external_id"
+            ],
+            "allOf": [
+              {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "provider"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "parent_id"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "uri"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "parser_uri"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "cloud_resource_id"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "account_handle"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "external_url"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "uri"
+            ],
+            "allOf": [
+              {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "provider"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "external_id"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "parent_id"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "parser_uri"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "cloud_resource_id"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "account_handle"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "metadata"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "properties": {
+                  "uri": {
+                    "$ref": "urn:tvmax:schema:common/primitives#/$defs/HttpUri"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "sniff_page"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "uri"
+            ],
+            "allOf": [
+              {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "provider"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "external_id"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "parent_id"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "cloud_resource_id"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "account_handle"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "metadata"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "properties": {
+                  "uri": {
+                    "$ref": "urn:tvmax:schema:common/primitives#/$defs/HttpUri"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "cloud_share"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "provider",
+              "cloud_resource_id"
+            ],
+            "allOf": [
+              {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "external_id"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "uri"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "parser_uri"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "account_handle"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "metadata"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "cloud_file"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "provider",
+              "external_id"
+            ],
+            "allOf": [
+              {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "parent_id"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "uri"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "parser_uri"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "metadata"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "oneOf": [
+                  {
+                    "required": [
+                      "cloud_resource_id"
+                    ],
+                    "not": {
+                      "required": [
+                        "account_handle"
+                      ]
+                    }
+                  },
+                  {
+                    "required": [
+                      "account_handle"
+                    ],
+                    "not": {
+                      "required": [
+                        "cloud_resource_id"
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "Episode": {
+      "type": "object",
+      "properties": {
+        "external_id": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "index": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "文件字节数；未知时不填"
+        },
+        "resource": {
+          "$ref": "#/$defs/ResourceRef"
+        }
+      },
+      "required": [
+        "external_id",
+        "name",
+        "index",
+        "resource"
+      ],
+      "additionalProperties": true
+    },
+    "EpisodeGroup": {
+      "type": "object",
+      "properties": {
+        "external_id": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "episodes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Episode"
+          },
+          "maxItems": 10000
+        },
+        "lazy": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "external_id",
+        "name",
+        "lazy"
+      ],
+      "additionalProperties": true
+    },
+    "Subtitle": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Id"
+        },
+        "url": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/HttpUri"
+        },
+        "language": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Locale"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 128
+        },
+        "format": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "description": "已定义：srt、ass、ssa、vtt、ttml；其他值按 other 处理"
+        },
+        "forced": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "DRMInfo": {
+      "type": "object",
+      "properties": {
+        "system": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "description": "已定义：widevine、playready、fairplay、clearkey；其他值按不支持处理"
+        },
+        "license_url": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/HttpUri"
+        },
+        "headers": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Headers"
+        },
+        "scheme": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 32
+        }
+      },
+      "required": [
+        "system"
+      ],
+      "additionalProperties": false
+    },
+    "MediaProtocol": {
+      "enum": [
+        "hls",
+        "dash",
+        "progressive",
+        "rtsp",
+        "rtmp",
+        "other"
+      ]
+    },
+    "VODMediaCandidate": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Id"
+        },
+        "protocol": {
+          "$ref": "#/$defs/MediaProtocol"
+        },
+        "delivery": {
+          "enum": [
+            "direct",
+            "proxy",
+            "provider_stream",
+            "plugin_proxy"
+          ]
+        },
+        "url": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/MediaUri"
+        },
+        "handle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "proxy_path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048,
+          "pattern": "^[!-~]+$",
+          "not": {
+            "anyOf": [
+              {
+                "pattern": "^//"
+              },
+              {
+                "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:"
+              }
+            ]
+          },
+          "description": "相对代理路径：不得以 // 开头，不得带 scheme"
+        },
+        "headers": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Headers"
+        },
+        "expires_at": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Timestamp"
+        },
+        "mime_type": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "container": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "video_codec": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "audio_codec": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "subtitles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Subtitle"
+          },
+          "maxItems": 64
+        },
+        "drm": {
+          "$ref": "#/$defs/DRMInfo"
+        },
+        "metadata": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Metadata"
+        }
+      },
+      "required": [
+        "id",
+        "protocol",
+        "delivery"
+      ],
+      "additionalProperties": false,
+      "description": "Host 内部模型，不得进入 UI DTO（§22.12）",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "delivery": {
+                "const": "direct"
+              }
+            },
+            "required": [
+              "delivery"
+            ]
+          },
+          "then": {
+            "required": [
+              "url"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "handle"
+                  ]
+                },
+                {
+                  "required": [
+                    "proxy_path"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "delivery": {
+                "const": "proxy"
+              }
+            },
+            "required": [
+              "delivery"
+            ]
+          },
+          "then": {
+            "required": [
+              "handle"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "url"
+                  ]
+                },
+                {
+                  "required": [
+                    "proxy_path"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "delivery": {
+                "const": "provider_stream"
+              }
+            },
+            "required": [
+              "delivery"
+            ]
+          },
+          "then": {
+            "required": [
+              "handle"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "url"
+                  ]
+                },
+                {
+                  "required": [
+                    "proxy_path"
+                  ]
+                },
+                {
+                  "required": [
+                    "headers"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "delivery": {
+                "const": "plugin_proxy"
+              }
+            },
+            "required": [
+              "delivery"
+            ]
+          },
+          "then": {
+            "required": [
+              "proxy_path"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "url"
+                  ]
+                },
+                {
+                  "required": [
+                    "handle"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "ResolvePlayResult": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "candidates",
+            "resource_refs"
+          ],
+          "description": "结果类型；所指数组缺省视为空数组"
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/VODMediaCandidate"
+          },
+          "maxItems": 20
+        },
+        "resource_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ResourceRef"
+          },
+          "maxItems": 20
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false,
+      "description": "tagged union：kind=candidates 时只能有 candidates，kind=resource_refs 时只能有 resource_refs",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "candidates"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "resource_refs"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "resource_refs"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "candidates"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "Credit": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "role": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 64
+        },
+        "avatar_url": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/HttpUri"
+        },
+        "external_id": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Id"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": true
+    },
+    "MediaDetail": {
+      "type": "object",
+      "properties": {
+        "media": {
+          "$ref": "#/$defs/MediaItem"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 16384
+        },
+        "credits": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Credit"
+          },
+          "maxItems": 500
+        },
+        "genres": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "maxItems": 32
+        },
+        "episode_groups": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EpisodeGroup"
+          },
+          "maxItems": 200
+        },
+        "metadata": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Metadata"
+        }
+      },
+      "required": [
+        "media",
+        "episode_groups"
+      ],
+      "additionalProperties": true
+    },
+    "HomeSection": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "title": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 256
+        },
+        "type": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "已定义：media_list、banner（items 为 MediaItem）、category_entry（items 为 Category）。其他值由读取端忽略该区块，不导致整个结果无效（§22.7）"
+        },
+        "category_external_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "media_list 区块对应的分类 external_id；提供后 Host 可在首页继续按该分类翻页"
+        },
+        "items": {
+          "type": "array",
+          "maxItems": 500
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "items"
+      ],
+      "additionalProperties": true,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "enum": [
+                  "media_list",
+                  "banner"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "items": {
+                "items": {
+                  "$ref": "#/$defs/MediaItem"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "category_entry"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "items": {
+                "items": {
+                  "$ref": "#/$defs/Category"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "HomeResult": {
+      "type": "object",
+      "properties": {
+        "sections": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/HomeSection"
+          },
+          "maxItems": 64
+        }
+      },
+      "required": [
+        "sections"
+      ],
+      "additionalProperties": true
+    },
+    "ProxyResponse": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 599
+        },
+        "headers": {
+          "type": "object",
+          "maxProperties": 64,
+          "propertyNames": {
+            "pattern": "^[!#$%&'*+.^_`|~0-9A-Za-z-]{1,128}$",
+            "not": {
+              "pattern": "^[Ss][Ee][Tt]-[Cc][Oo][Oo][Kk][Ii][Ee]$"
+            }
+          },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 8192
+          },
+          "description": "响应头，不得包含 Set-Cookie"
+        },
+        "body_base64": {
+          "type": "string",
+          "pattern": "^([A-Za-z0-9+/]{4})*([A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$",
+          "contentEncoding": "base64",
+          "maxLength": 5592408,
+          "description": "原始字节 ≤ 4 MiB"
+        },
+        "content_length": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "status",
+        "headers",
+        "body_base64"
+      ],
+      "additionalProperties": false
+    },
+    "SourceDraft": {
+      "type": "object",
+      "properties": {
+        "target_plugin_id": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/PluginId"
+        },
+        "source_definition_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "config": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "非敏感配置"
+        },
+        "secret_fields": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "maxItems": 32,
+          "uniqueItems": true
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "maxItems": 32
+        }
+      },
+      "required": [
+        "target_plugin_id",
+        "source_definition_id",
+        "name",
+        "config"
+      ],
+      "additionalProperties": true
+    },
+    "ImportSourcesResult": {
+      "type": "object",
+      "properties": {
+        "drafts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SourceDraft"
+          },
+          "maxItems": 2000
+        }
+      },
+      "required": [
+        "drafts"
+      ],
+      "additionalProperties": true,
+      "description": "通用扩展 tvmax.import_sources 的结果（§22.7）"
+    }
+  }
+}

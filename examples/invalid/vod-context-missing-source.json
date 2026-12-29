@@ -1,0 +1,14 @@
+{
+  "description": "VOD 方法必须带 source_id",
+  "schema": "urn:tvmax:schema:common/primitives#/$defs/HostVodBusinessContext",
+  "instance": {
+    "trace_id": "t-91c0",
+    "deadline_unix_ms": 1764000110000,
+    "locale": "zh-CN"
+  },
+  "expect": {
+    "keyword": "required",
+    "path": "",
+    "property": "source_id"
+  }
+}

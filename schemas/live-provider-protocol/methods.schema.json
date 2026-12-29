@@ -1,0 +1,359 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:tvmax:schema:live-provider-protocol/methods",
+  "title": "TVMax plugin protocol: Live methods",
+  "$comment": "Schema 基线 1.0.0；见 framework.md §22.3、§22.8。input 不得携带 live_source_id（§22.17）",
+  "x-methods": {
+    "live.source.configure": {
+      "input": "#/$defs/SourceConfigureInput",
+      "result": "#/$defs/SourceConfigureResult",
+      "method_timeout_ms": 15000
+    },
+    "live.source.release": {
+      "input": "#/$defs/SourceReleaseInput",
+      "result": "#/$defs/SourceReleaseResult",
+      "method_timeout_ms": 15000
+    },
+    "live.catalog.get_channels": {
+      "input": "#/$defs/GetChannelsInput",
+      "result": "#/$defs/GetChannelsResult",
+      "method_timeout_ms": 15000
+    },
+    "live.catalog.get_groups": {
+      "input": "#/$defs/GetGroupsInput",
+      "result": "#/$defs/GetGroupsResult",
+      "method_timeout_ms": 15000
+    },
+    "live.epg.get": {
+      "input": "#/$defs/EpgGetInput",
+      "result": "#/$defs/EpgGetResult",
+      "method_timeout_ms": 15000
+    },
+    "live.playback.resolve_channel": {
+      "input": "#/$defs/ResolveChannelInput",
+      "result": "#/$defs/ResolveChannelResult",
+      "method_timeout_ms": 20000
+    },
+    "live.playback.refresh_stream": {
+      "input": "#/$defs/RefreshStreamInput",
+      "result": "#/$defs/RefreshStreamResult",
+      "method_timeout_ms": 20000
+    },
+    "live.playback.resolve_catchup": {
+      "input": "#/$defs/ResolveCatchUpInput",
+      "result": "#/$defs/ResolveCatchUpResult",
+      "method_timeout_ms": 20000
+    }
+  },
+  "$defs": {
+    "SourceConfigureInput": {
+      "type": "object",
+      "properties": {
+        "source_definition_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "config": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "非敏感配置；按该 Source 所属 source_definition 的 config_schema 校验"
+        },
+        "config_revision": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "source_definition_id",
+        "config",
+        "config_revision"
+      ],
+      "additionalProperties": false,
+      "description": "与 vod.source.configure 语义相同：幂等设置该直播源状态"
+    },
+    "SourceConfigureResult": {
+      "$ref": "urn:tvmax:schema:live-domain/models#/$defs/LiveSourceInfo"
+    },
+    "SourceReleaseInput": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "SourceReleaseResult": {
+      "type": "object",
+      "properties": {
+        "released": {
+          "const": true
+        }
+      },
+      "required": [
+        "released"
+      ],
+      "additionalProperties": true
+    },
+    "GetChannelsInput": {
+      "type": "object",
+      "properties": {
+        "group_external_id": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Id"
+        },
+        "keyword": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "page_request": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/PageRequestCursor"
+        }
+      },
+      "required": [
+        "page_request"
+      ],
+      "additionalProperties": false,
+      "description": "不带 cursor 的首页请求让插件生成一份目录快照，后续 cursor 都指向同一快照；Host 全部拉完后原子替换本地目录（§22.8）"
+    },
+    "GetChannelsResult": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:tvmax:schema:live-domain/models#/$defs/LiveChannel"
+          },
+          "maxItems": 100
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "总数未知时省略，不得填 -1"
+        },
+        "has_more": {
+          "type": "boolean"
+        },
+        "next_cursor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        }
+      },
+      "required": [
+        "items",
+        "has_more"
+      ],
+      "additionalProperties": true,
+      "description": "cursor 模式结果：has_more=true 时必须有 next_cursor，has_more=false 时不得有",
+      "if": {
+        "properties": {
+          "has_more": {
+            "const": true
+          }
+        },
+        "required": [
+          "has_more"
+        ]
+      },
+      "then": {
+        "required": [
+          "next_cursor"
+        ]
+      },
+      "else": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "next_cursor"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "GetGroupsInput": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "GetGroupsResult": {
+      "type": "array",
+      "items": {
+        "$ref": "urn:tvmax:schema:live-domain/models#/$defs/LiveGroup"
+      },
+      "maxItems": 5000
+    },
+    "EpgGetInput": {
+      "type": "object",
+      "properties": {
+        "channel_external_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:tvmax:schema:common/primitives#/$defs/Id"
+          },
+          "minItems": 1,
+          "maxItems": 50,
+          "uniqueItems": true
+        },
+        "start_at": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Timestamp"
+        },
+        "end_at": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Timestamp"
+        },
+        "page_request": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/PageRequestCursor"
+        }
+      },
+      "required": [
+        "channel_external_ids",
+        "start_at",
+        "end_at",
+        "page_request"
+      ],
+      "additionalProperties": false,
+      "description": "时间范围最大 7 天、end_at > start_at 由运行时校验"
+    },
+    "EpgGetResult": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:tvmax:schema:live-domain/models#/$defs/EPGProgram"
+          },
+          "maxItems": 100
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "总数未知时省略，不得填 -1"
+        },
+        "has_more": {
+          "type": "boolean"
+        },
+        "next_cursor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        }
+      },
+      "required": [
+        "items",
+        "has_more"
+      ],
+      "additionalProperties": true,
+      "description": "cursor 模式结果：has_more=true 时必须有 next_cursor，has_more=false 时不得有",
+      "if": {
+        "properties": {
+          "has_more": {
+            "const": true
+          }
+        },
+        "required": [
+          "has_more"
+        ]
+      },
+      "then": {
+        "required": [
+          "next_cursor"
+        ]
+      },
+      "else": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "next_cursor"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "ResolveChannelInput": {
+      "type": "object",
+      "properties": {
+        "channel_external_id": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Id"
+        }
+      },
+      "required": [
+        "channel_external_id"
+      ],
+      "additionalProperties": false
+    },
+    "ResolveChannelResult": {
+      "$ref": "urn:tvmax:schema:live-domain/models#/$defs/ResolveChannelResult"
+    },
+    "RefreshStreamInput": {
+      "type": "object",
+      "properties": {
+        "channel_external_id": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Id"
+        },
+        "stream_id": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Id"
+        }
+      },
+      "required": [
+        "channel_external_id",
+        "stream_id"
+      ],
+      "additionalProperties": false
+    },
+    "RefreshStreamResult": {
+      "$ref": "urn:tvmax:schema:live-domain/models#/$defs/LiveStream"
+    },
+    "ResolveCatchUpInput": {
+      "type": "object",
+      "properties": {
+        "channel_external_id": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Id"
+        },
+        "start_at": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Timestamp"
+        },
+        "end_at": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Timestamp"
+        }
+      },
+      "required": [
+        "channel_external_id",
+        "start_at",
+        "end_at"
+      ],
+      "additionalProperties": false,
+      "description": "不得超出 CatchUpCapability.window_ms，运行时校验"
+    },
+    "ResolveCatchUpResult": {
+      "$ref": "urn:tvmax:schema:live-domain/models#/$defs/ResolveCatchUpResult"
+    },
+    "MethodNameValue": {
+      "type": "string",
+      "description": "方法名枚举。WASM ABI 里它就是 WasmInvokeRequest.method 的取值集合。",
+      "enum": [
+        "live.source.configure",
+        "live.source.release",
+        "live.catalog.get_channels",
+        "live.catalog.get_groups",
+        "live.epg.get",
+        "live.playback.resolve_channel",
+        "live.playback.refresh_stream",
+        "live.playback.resolve_catchup"
+      ]
+    },
+    "MethodName": {
+      "type": "object",
+      "description": "方法名注册表（T-20 由 Request 更名）：只描述 method 字段的取值，不是请求 envelope。唯一的 envelope 见 common/protocol 的 WasmInvokeRequest。",
+      "properties": {
+        "method": {
+          "$ref": "#/$defs/MethodNameValue"
+        }
+      },
+      "required": [
+        "method"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

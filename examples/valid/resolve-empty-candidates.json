@@ -1,0 +1,7 @@
+{
+  "description": "resolve-empty-candidates",
+  "schema": "urn:tvmax:schema:vod-spider-protocol/methods#/$defs/ResolveResult",
+  "instance": {
+    "kind": "candidates"
+  }
+}

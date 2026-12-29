@@ -1,0 +1,24 @@
+{
+  "description": "framework.md 附录 C：c4-capability-http-response",
+  "schema": "urn:tvmax:schema:common/protocol#/$defs/WasmInvokeResponse",
+  "instance": {
+    "result": {
+      "output": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body_base64": "eyJsaXN0IjpbXX0=",
+        "final_url": "https://api.example-new.net/search?q=%E4%B8%89%E4%BD%93",
+        "redirects": [
+          "https://api.example-new.net/search?q=%E4%B8%89%E4%BD%93"
+        ]
+      }
+    }
+  },
+  "result_schema": "urn:tvmax:schema:host-capability/models#/$defs/CapabilityResult",
+  "capability_operation": [
+    "http.request",
+    "request"
+  ]
+}

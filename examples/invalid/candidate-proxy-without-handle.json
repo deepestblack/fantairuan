@@ -1,0 +1,14 @@
+{
+  "description": "delivery=proxy 必须带 handle",
+  "schema": "urn:tvmax:schema:vod-domain/models#/$defs/VODMediaCandidate",
+  "instance": {
+    "id": "c1",
+    "protocol": "hls",
+    "delivery": "proxy"
+  },
+  "expect": {
+    "keyword": "required",
+    "path": "",
+    "property": "handle"
+  }
+}

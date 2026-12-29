@@ -1,0 +1,15 @@
+{
+  "description": "Live 方法的 context 不得带 source_id",
+  "schema": "urn:tvmax:schema:common/primitives#/$defs/HostLiveBusinessContext",
+  "instance": {
+    "trace_id": "t-b001",
+    "deadline_unix_ms": 1764000215000,
+    "live_source_id": "ls_01J02...",
+    "source_id": "src_1"
+  },
+  "expect": {
+    "keyword": "additionalProperties",
+    "path": "",
+    "property": "source_id"
+  }
+}

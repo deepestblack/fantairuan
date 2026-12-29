@@ -1,0 +1,15 @@
+{
+  "description": "Storage 路径禁止 ..",
+  "schema": "urn:tvmax:schema:host-capability/models#/$defs/CapabilityRequest",
+  "instance": {
+    "capability": "storage.read",
+    "operation": "read",
+    "input": {
+      "relative_path": "a/../../etc/passwd"
+    }
+  },
+  "expect": {
+    "keyword": "not",
+    "path": "/input/relative_path"
+  }
+}

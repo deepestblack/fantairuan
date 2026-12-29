@@ -1,0 +1,28 @@
+{
+  "description": "framework.md 附录 C：c2-initialize-request",
+  "schema": "urn:tvmax:schema:common/protocol#/$defs/WasmInvokeRequest",
+  "instance": {
+    "method": "system.initialize",
+    "params": {
+      "context": {
+        "trace_id": "t-7f3a",
+        "deadline_unix_ms": 1764000010000
+      },
+      "input": {
+        "host_version": "0.5.0",
+        "supported_protocol_versions": [
+          "1.0.0",
+          "1.1.0"
+        ],
+        "plugin_config": {},
+        "limits": {
+          "max_message_bytes": 8388608,
+          "max_concurrent_requests": 8,
+          "max_inflight_capability_calls": 16,
+          "default_timeout_ms": 15000,
+          "http_body_max_bytes": 4194304
+        }
+      }
+    }
+  }
+}

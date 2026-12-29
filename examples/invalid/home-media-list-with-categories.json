@@ -1,0 +1,19 @@
+{
+  "description": "media_list 区块的 items 必须是 MediaItem",
+  "schema": "urn:tvmax:schema:vod-domain/models#/$defs/HomeSection",
+  "instance": {
+    "id": "s",
+    "type": "media_list",
+    "items": [
+      {
+        "external_id": "c1",
+        "name": "电影"
+      }
+    ]
+  },
+  "expect": {
+    "keyword": "required",
+    "path": "/items/0",
+    "property": "title"
+  }
+}

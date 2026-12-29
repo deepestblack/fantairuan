@@ -1,0 +1,12 @@
+{
+  "description": "framework.md 附录 C：非 -32000 的错误码只能是 -32700/-32600/-32601/-32602",
+  "schema": "urn:tvmax:schema:common/protocol#/$defs/WasmError",
+  "instance": {
+    "code": -33001,
+    "message": "unknown code"
+  },
+  "expect": {
+    "keyword": "enum",
+    "path": "/code"
+  }
+}

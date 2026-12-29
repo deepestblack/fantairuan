@@ -1,0 +1,31 @@
+{
+  "description": "parent_request_id 已移除：作用域由 source_id 指定，取消由 SDK 传播",
+  "schema": "urn:tvmax:schema:host-capability/models#/$defs/HostCapabilityInvokeRequest",
+  "instance": {
+    "params": {
+      "context": {
+        "trace_id": "t-91c0",
+        "deadline_unix_ms": 1764000110000,
+        "source_id": "src_01HZY...",
+        "parent_request_id": "h-42"
+      },
+      "input": {
+        "capability": "http.request",
+        "operation": "request",
+        "input": {
+          "method": "GET",
+          "url": "https://api.example.com/search?q=%E4%B8%89%E4%BD%93",
+          "headers": {
+            "Accept": "application/json"
+          },
+          "timeout_ms": 8000
+        }
+      }
+    }
+  },
+  "expect": {
+    "keyword": "additionalProperties",
+    "path": "/params/context",
+    "property": "parent_request_id"
+  }
+}

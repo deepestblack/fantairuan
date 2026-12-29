@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:tvmax:schema:subtitle-provider-protocol/methods",
+  "title": "TVMax plugin protocol: Subtitle provider methods",
+  "$comment": "Schema 基线 1.0.0；字幕 Provider 协议，不依附 VOD/Live Source。",
+  "x-methods": {
+    "subtitle.search": {
+      "input": "#/$defs/SearchInput",
+      "result": "#/$defs/SearchResult",
+      "method_timeout_ms": 15000
+    },
+    "subtitle.fetch": {
+      "input": "#/$defs/FetchInput",
+      "result": "#/$defs/FetchResult",
+      "method_timeout_ms": 15000
+    }
+  },
+  "$defs": {
+    "SearchInput": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "year": {
+          "type": "integer",
+          "minimum": 1800,
+          "maximum": 3000
+        },
+        "season": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "episode": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "language": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Locale"
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "additionalProperties": false
+    },
+    "SearchResult": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SearchItem"
+          },
+          "maxItems": 40
+        }
+      },
+      "required": [
+        "items"
+      ],
+      "additionalProperties": true
+    },
+    "SearchItem": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Id"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 128
+        },
+        "language": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Locale"
+        },
+        "format": {
+          "enum": [
+            "srt",
+            "ass",
+            "ssa",
+            "vtt"
+          ]
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": true
+    },
+    "FetchInput": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Id"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "FetchResult": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "format": {
+          "enum": [
+            "srt",
+            "ass",
+            "ssa",
+            "vtt"
+          ]
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8388608
+        }
+      },
+      "required": [
+        "content"
+      ],
+      "additionalProperties": true
+    }
+  }
+}

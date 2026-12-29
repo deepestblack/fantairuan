@@ -1,0 +1,30 @@
+{
+  "description": "source_id 与 live_source_id 互斥（两者都是该上下文允许的字段）",
+  "schema": "urn:tvmax:schema:host-capability/models#/$defs/HostCapabilityInvokeRequest",
+  "instance": {
+    "params": {
+      "context": {
+        "trace_id": "t-91c0",
+        "deadline_unix_ms": 1764000110000,
+        "source_id": "src_1",
+        "live_source_id": "ls_1"
+      },
+      "input": {
+        "capability": "http.request",
+        "operation": "request",
+        "input": {
+          "method": "GET",
+          "url": "https://api.example.com/search?q=%E4%B8%89%E4%BD%93",
+          "headers": {
+            "Accept": "application/json"
+          },
+          "timeout_ms": 8000
+        }
+      }
+    }
+  },
+  "expect": {
+    "keyword": "not",
+    "path": "/params/context"
+  }
+}

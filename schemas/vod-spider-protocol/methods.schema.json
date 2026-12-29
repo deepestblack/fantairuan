@@ -1,0 +1,523 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:tvmax:schema:vod-spider-protocol/methods",
+  "title": "TVMax plugin protocol: VOD methods",
+  "$comment": "Schema 基线 1.0.0；见 framework.md §22.3、§22.7。input 不得携带 source_id（§22.17）",
+  "x-methods": {
+    "vod.source.configure": {
+      "input": "#/$defs/SourceConfigureInput",
+      "result": "#/$defs/SourceConfigureResult",
+      "method_timeout_ms": 15000
+    },
+    "vod.source.release": {
+      "input": "#/$defs/SourceReleaseInput",
+      "result": "#/$defs/SourceReleaseResult",
+      "method_timeout_ms": 15000
+    },
+    "vod.home.get": {
+      "input": "#/$defs/HomeGetInput",
+      "result": "#/$defs/HomeGetResult",
+      "method_timeout_ms": 15000
+    },
+    "vod.catalog.get_categories": {
+      "input": "#/$defs/GetCategoriesInput",
+      "result": "#/$defs/GetCategoriesResult",
+      "method_timeout_ms": 15000
+    },
+    "vod.catalog.get_content": {
+      "input": "#/$defs/GetContentInput",
+      "result": "#/$defs/GetContentResult",
+      "method_timeout_ms": 15000
+    },
+    "vod.catalog.get_filters": {
+      "input": "#/$defs/GetFiltersInput",
+      "result": "#/$defs/GetFiltersResult",
+      "method_timeout_ms": 15000
+    },
+    "vod.catalog.get_cache_policy": {
+      "input": "#/$defs/GetCachePolicyInput",
+      "result": "#/$defs/GetCachePolicyResult",
+      "method_timeout_ms": 15000
+    },
+    "vod.search": {
+      "input": "#/$defs/SearchInput",
+      "result": "#/$defs/SearchResult",
+      "method_timeout_ms": 10000
+    },
+    "vod.media.get_detail": {
+      "input": "#/$defs/GetDetailInput",
+      "result": "#/$defs/GetDetailResult",
+      "method_timeout_ms": 15000
+    },
+    "vod.playback.get_sources": {
+      "input": "#/$defs/GetSourcesInput",
+      "result": "#/$defs/GetSourcesResult",
+      "method_timeout_ms": 15000
+    },
+    "vod.playback.resolve": {
+      "input": "#/$defs/ResolveInput",
+      "result": "#/$defs/ResolveResult",
+      "method_timeout_ms": 20000
+    },
+    "vod.proxy.handle": {
+      "input": "#/$defs/ProxyHandleInput",
+      "result": "#/$defs/ProxyHandleResult",
+      "method_timeout_ms": 15000
+    },
+    "vod.extension.invoke": {
+      "input": "#/$defs/ExtensionInvokeInput",
+      "result": "#/$defs/ExtensionInvokeResult",
+      "method_timeout_ms": 15000
+    }
+  },
+  "$defs": {
+    "SourceConfigureInput": {
+      "type": "object",
+      "properties": {
+        "source_definition_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "config": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "非敏感配置；按该 Source 所属 source_definition 的 config_schema（来自已校验的 PluginDescriptor，§11.4）校验"
+        },
+        "config_revision": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "source_definition_id",
+        "config",
+        "config_revision"
+      ],
+      "additionalProperties": false,
+      "description": "幂等的「设置该 Source 状态」：首次创建、配置变更、插件重启后恢复都用它"
+    },
+    "SourceConfigureResult": {
+      "$ref": "urn:tvmax:schema:vod-domain/models#/$defs/SourceInfo"
+    },
+    "SourceReleaseInput": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "SourceReleaseResult": {
+      "type": "object",
+      "properties": {
+        "released": {
+          "const": true
+        }
+      },
+      "required": [
+        "released"
+      ],
+      "additionalProperties": true
+    },
+    "HomeGetInput": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "HomeGetResult": {
+      "$ref": "urn:tvmax:schema:vod-domain/models#/$defs/HomeResult"
+    },
+    "GetCategoriesInput": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "GetCategoriesResult": {
+      "type": "array",
+      "items": {
+        "$ref": "urn:tvmax:schema:vod-domain/models#/$defs/Category"
+      },
+      "maxItems": 5000
+    },
+    "GetContentInput": {
+      "type": "object",
+      "properties": {
+        "category_external_id": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Id"
+        },
+        "page_request": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/PageRequestCursor"
+        },
+        "filters": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:tvmax:schema:common/primitives#/$defs/FilterValue"
+          },
+          "maxItems": 64
+        },
+        "sort": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:tvmax:schema:common/primitives#/$defs/SortOption"
+          },
+          "maxItems": 8
+        }
+      },
+      "required": [
+        "category_external_id",
+        "page_request"
+      ],
+      "additionalProperties": false
+    },
+    "GetContentResult": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:tvmax:schema:vod-domain/models#/$defs/MediaItem"
+          },
+          "maxItems": 100
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "总数未知时省略，不得填 -1"
+        },
+        "has_more": {
+          "type": "boolean"
+        },
+        "next_cursor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        }
+      },
+      "required": [
+        "items",
+        "has_more"
+      ],
+      "additionalProperties": true,
+      "description": "游标分页结果：has_more=true 时必须有 next_cursor，has_more=false 时不得有",
+      "if": {
+        "properties": {
+          "has_more": {
+            "const": true
+          }
+        },
+        "required": [
+          "has_more"
+        ]
+      },
+      "then": {
+        "required": [
+          "next_cursor"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "next_cursor"
+          ]
+        }
+      }
+    },
+    "GetFiltersInput": {
+      "type": "object",
+      "properties": {
+        "category_external_id": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Id"
+        }
+      },
+      "required": [
+        "category_external_id"
+      ],
+      "additionalProperties": false
+    },
+    "GetFiltersResult": {
+      "type": "array",
+      "items": {
+        "$ref": "urn:tvmax:schema:common/primitives#/$defs/FilterSchema"
+      },
+      "maxItems": 64
+    },
+    "GetCachePolicyInput": {
+      "type": "object",
+      "properties": {
+        "category_external_id": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Id"
+        },
+        "page_request": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/PageRequestCursor"
+        },
+        "filters": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:tvmax:schema:common/primitives#/$defs/FilterValue"
+          },
+          "maxItems": 64
+        },
+        "sort": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:tvmax:schema:common/primitives#/$defs/SortOption"
+          },
+          "maxItems": 8
+        }
+      },
+      "required": [
+        "category_external_id",
+        "page_request"
+      ],
+      "additionalProperties": false,
+      "description": "分类每一页取数前及缓存期限到达时由 Host 调用；page_request、filters、sort 与传给 vod.catalog.get_content 的输入一致"
+    },
+    "GetCachePolicyResult": {
+      "type": "object",
+      "properties": {
+        "ttl_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 86400000,
+          "description": "该分类列表建议的缓存 TTL；0 表示不缓存，每次由 Host 重新询问策略并取数"
+        },
+        "refresh": {
+          "type": "boolean",
+          "description": "true 表示本次请求绕过 Host 已有缓存并重新取数；只影响当前一次请求"
+        }
+      },
+      "required": [
+        "ttl_ms",
+        "refresh"
+      ],
+      "additionalProperties": false
+    },
+    "SearchInput": {
+      "type": "object",
+      "properties": {
+        "keyword": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "page_request": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/PageRequestCursor"
+        },
+        "filters": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:tvmax:schema:common/primitives#/$defs/FilterValue"
+          },
+          "maxItems": 64
+        }
+      },
+      "required": [
+        "keyword",
+        "page_request"
+      ],
+      "additionalProperties": false
+    },
+    "SearchResult": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:tvmax:schema:vod-domain/models#/$defs/MediaItem"
+          },
+          "maxItems": 100
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "总数未知时省略，不得填 -1"
+        },
+        "has_more": {
+          "type": "boolean"
+        },
+        "next_cursor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        }
+      },
+      "required": [
+        "items",
+        "has_more"
+      ],
+      "additionalProperties": true,
+      "description": "游标分页结果：has_more=true 时必须有 next_cursor，has_more=false 时不得有",
+      "if": {
+        "properties": {
+          "has_more": {
+            "const": true
+          }
+        },
+        "required": [
+          "has_more"
+        ]
+      },
+      "then": {
+        "required": [
+          "next_cursor"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "next_cursor"
+          ]
+        }
+      }
+    },
+    "GetDetailInput": {
+      "type": "object",
+      "properties": {
+        "external_id": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Id"
+        },
+        "id_namespace": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "external_id"
+      ],
+      "additionalProperties": false
+    },
+    "GetDetailResult": {
+      "$ref": "urn:tvmax:schema:vod-domain/models#/$defs/MediaDetail"
+    },
+    "GetSourcesInput": {
+      "type": "object",
+      "properties": {
+        "media_external_id": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Id"
+        },
+        "id_namespace": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 64
+        },
+        "episode_group_external_id": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Id"
+        }
+      },
+      "required": [
+        "media_external_id",
+        "episode_group_external_id"
+      ],
+      "additionalProperties": false
+    },
+    "GetSourcesResult": {
+      "$ref": "urn:tvmax:schema:vod-domain/models#/$defs/EpisodeGroup"
+    },
+    "ResolveInput": {
+      "type": "object",
+      "properties": {
+        "resource_ref": {
+          "$ref": "urn:tvmax:schema:vod-domain/models#/$defs/ResourceRef"
+        }
+      },
+      "required": [
+        "resource_ref"
+      ],
+      "additionalProperties": false
+    },
+    "ResolveResult": {
+      "$ref": "urn:tvmax:schema:vod-domain/models#/$defs/ResolvePlayResult"
+    },
+    "ProxyHandleInput": {
+      "type": "object",
+      "properties": {
+        "proxy_path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "method": {
+          "enum": [
+            "GET",
+            "HEAD"
+          ]
+        },
+        "headers": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Headers"
+        },
+        "range": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^bytes=([0-9]+-[0-9]*|-[0-9]+)(, ?([0-9]+-[0-9]*|-[0-9]+))*$",
+          "description": "Media Proxy 总是携带；播放器未指定时为 bytes=0-"
+        }
+      },
+      "required": [
+        "proxy_path",
+        "method",
+        "range"
+      ],
+      "additionalProperties": false
+    },
+    "ProxyHandleResult": {
+      "$ref": "urn:tvmax:schema:vod-domain/models#/$defs/ProxyResponse"
+    },
+    "ExtensionInvokeInput": {
+      "type": "object",
+      "properties": {
+        "extension_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-z][a-z0-9_.-]*$"
+        },
+        "input": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "extension_id",
+        "input"
+      ],
+      "additionalProperties": false
+    },
+    "ExtensionInvokeResult": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "由 PluginDescriptor.vod.extensions[] 中该扩展的 output_schema 约束；tvmax.import_sources 的结果见 vod-domain ImportSourcesResult"
+    },
+    "MethodNameValue": {
+      "type": "string",
+      "description": "方法名枚举。WASM ABI 里它就是 WasmInvokeRequest.method 的取值集合。",
+      "enum": [
+        "vod.source.configure",
+        "vod.source.release",
+        "vod.home.get",
+        "vod.catalog.get_categories",
+        "vod.catalog.get_content",
+        "vod.catalog.get_filters",
+        "vod.catalog.get_cache_policy",
+        "vod.search",
+        "vod.media.get_detail",
+        "vod.playback.get_sources",
+        "vod.playback.resolve",
+        "vod.proxy.handle",
+        "vod.extension.invoke"
+      ]
+    },
+    "MethodName": {
+      "type": "object",
+      "description": "方法名注册表（T-20 由 Request 更名）：只描述 method 字段的取值，不是请求 envelope。唯一的 envelope 见 common/protocol 的 WasmInvokeRequest。",
+      "properties": {
+        "method": {
+          "$ref": "#/$defs/MethodNameValue"
+        }
+      },
+      "required": [
+        "method"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

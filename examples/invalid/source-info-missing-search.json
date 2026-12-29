@@ -1,0 +1,18 @@
+{
+  "description": "SourceInfo 必须显式声明 search",
+  "schema": "urn:tvmax:schema:vod-domain/models#/$defs/SourceInfo",
+  "instance": {
+    "source_id": "s",
+    "name": "n",
+    "source_definition_id": "foo",
+    "capabilities": [
+      "home"
+    ],
+    "episode_loading": "eager"
+  },
+  "expect": {
+    "keyword": "required",
+    "path": "",
+    "property": "search"
+  }
+}

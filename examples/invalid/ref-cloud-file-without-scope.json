@@ -1,0 +1,14 @@
+{
+  "description": "cloud_file 必须带 cloud_resource_id 或 account_handle 之一",
+  "schema": "urn:tvmax:schema:vod-domain/models#/$defs/ResourceRef",
+  "instance": {
+    "id": "r1",
+    "kind": "cloud_file",
+    "provider": "quark",
+    "external_id": "f1"
+  },
+  "expect": {
+    "keyword": "oneOf",
+    "path": ""
+  }
+}

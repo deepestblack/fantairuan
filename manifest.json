@@ -1,0 +1,896 @@
+{
+  "manifest_version": 1,
+  "plugin_id": "com.tvmax.fantairuan",
+  "name": "饭太软",
+  "version": "0.2.0",
+  "description": "饭太软：22 个独立视频源与 TVBox M3U 直播源，首页、分类、搜索、详情与播放能力按各站点实际可用接口声明。",
+  "publisher": {
+    "id": "com.deepestblack",
+    "name": "Deep Black",
+    "website": "https://github.com/deepestblack"
+  },
+  "minimum_protocol_version": "2.0.0",
+  "minimum_host_version": "0.0.1",
+  "files": [
+    {
+      "path": "plugin.wasm",
+      "sha256": "7b091336095b39cecdc0ba5f64407815fd83100836be717b4791bd3df5dab77e",
+      "size": 10298595
+    }
+  ],
+  "plugin_config_schema": {
+    "type": "object"
+  },
+  "vod": {
+    "source_definitions": [
+      {
+        "capabilities": [
+          "home",
+          "catalog",
+          "search",
+          "detail"
+        ],
+        "config_schema": {
+          "properties": {
+            "cookie": {
+              "description": "需要登录或人机验证的源使用，例如 Bilibili 登录 Cookie、Cloudflare cf_clearance。",
+              "maxLength": 8192,
+              "secret": true,
+              "title": "Cookie",
+              "type": "string"
+            },
+            "timeout_ms": {
+              "default": 15000,
+              "description": "单个上游站点请求超时（毫秒）",
+              "maximum": 60000,
+              "minimum": 1000,
+              "type": "integer"
+            },
+            "user_agent": {
+              "maxLength": 512,
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "description": "👽玩偶哥哥┃4K弹幕 · 饭太软独立源",
+        "id": "fantairuan-wogg",
+        "name": "👽玩偶哥哥┃4K弹幕",
+        "search": {
+          "supported": true
+        }
+      },
+      {
+        "capabilities": [
+          "home",
+          "catalog",
+          "search",
+          "detail",
+          "play_sources",
+          "resolve_play"
+        ],
+        "config_schema": {
+          "properties": {
+            "cookie": {
+              "description": "需要登录或人机验证的源使用，例如 Bilibili 登录 Cookie、Cloudflare cf_clearance。",
+              "maxLength": 8192,
+              "secret": true,
+              "title": "Cookie",
+              "type": "string"
+            },
+            "timeout_ms": {
+              "default": 15000,
+              "description": "单个上游站点请求超时（毫秒）",
+              "maximum": 60000,
+              "minimum": 1000,
+              "type": "integer"
+            },
+            "user_agent": {
+              "maxLength": 512,
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "description": "🌞光影┃不卡 · 饭太软独立源",
+        "id": "fantairuan-guangying",
+        "name": "🌞光影┃不卡",
+        "search": {
+          "supported": true
+        }
+      },
+      {
+        "capabilities": [
+          "home",
+          "catalog",
+          "search",
+          "detail",
+          "play_sources",
+          "resolve_play"
+        ],
+        "config_schema": {
+          "properties": {
+            "cookie": {
+              "description": "需要登录或人机验证的源使用，例如 Bilibili 登录 Cookie、Cloudflare cf_clearance。",
+              "maxLength": 8192,
+              "secret": true,
+              "title": "Cookie",
+              "type": "string"
+            },
+            "timeout_ms": {
+              "default": 15000,
+              "description": "单个上游站点请求超时（毫秒）",
+              "maximum": 60000,
+              "minimum": 1000,
+              "type": "integer"
+            },
+            "user_agent": {
+              "maxLength": 512,
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "description": "🌟立播┃不卡 · 饭太软独立源",
+        "id": "fantairuan-libo",
+        "name": "🌟立播┃不卡",
+        "search": {
+          "supported": true
+        }
+      },
+      {
+        "capabilities": [
+          "home",
+          "catalog",
+          "search",
+          "detail",
+          "play_sources",
+          "resolve_play"
+        ],
+        "config_schema": {
+          "properties": {
+            "cookie": {
+              "description": "需要登录或人机验证的源使用，例如 Bilibili 登录 Cookie、Cloudflare cf_clearance。",
+              "maxLength": 8192,
+              "secret": true,
+              "title": "Cookie",
+              "type": "string"
+            },
+            "timeout_ms": {
+              "default": 15000,
+              "description": "单个上游站点请求超时（毫秒）",
+              "maximum": 60000,
+              "minimum": 1000,
+              "type": "integer"
+            },
+            "user_agent": {
+              "maxLength": 512,
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "description": "👀瓜子┃不卡 · 饭太软独立源",
+        "id": "fantairuan-guazi",
+        "name": "👀瓜子┃不卡",
+        "search": {
+          "supported": true
+        }
+      },
+      {
+        "capabilities": [
+          "home",
+          "catalog",
+          "search",
+          "detail"
+        ],
+        "config_schema": {
+          "properties": {
+            "cookie": {
+              "description": "需要登录或人机验证的源使用，例如 Bilibili 登录 Cookie、Cloudflare cf_clearance。",
+              "maxLength": 8192,
+              "secret": true,
+              "title": "Cookie",
+              "type": "string"
+            },
+            "timeout_ms": {
+              "default": 15000,
+              "description": "单个上游站点请求超时（毫秒）",
+              "maximum": 60000,
+              "minimum": 1000,
+              "type": "integer"
+            },
+            "user_agent": {
+              "maxLength": 512,
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "description": "🍄比特┃不卡 · 饭太软独立源",
+        "id": "fantairuan-bite",
+        "name": "🍄比特┃不卡",
+        "search": {
+          "supported": true
+        }
+      },
+      {
+        "capabilities": [
+          "home",
+          "catalog",
+          "search",
+          "detail",
+          "play_sources",
+          "resolve_play"
+        ],
+        "config_schema": {
+          "properties": {
+            "cookie": {
+              "description": "需要登录或人机验证的源使用，例如 Bilibili 登录 Cookie、Cloudflare cf_clearance。",
+              "maxLength": 8192,
+              "secret": true,
+              "title": "Cookie",
+              "type": "string"
+            },
+            "timeout_ms": {
+              "default": 15000,
+              "description": "单个上游站点请求超时（毫秒）",
+              "maximum": 60000,
+              "minimum": 1000,
+              "type": "integer"
+            },
+            "user_agent": {
+              "maxLength": 512,
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "description": "🥜花生┃不卡 · 饭太软独立源",
+        "id": "fantairuan-huasheng",
+        "name": "🥜花生┃不卡",
+        "search": {
+          "supported": true
+        }
+      },
+      {
+        "capabilities": [
+          "home",
+          "catalog",
+          "detail",
+          "play_sources",
+          "resolve_play"
+        ],
+        "config_schema": {
+          "properties": {
+            "cookie": {
+              "description": "需要登录或人机验证的源使用，例如 Bilibili 登录 Cookie、Cloudflare cf_clearance。",
+              "maxLength": 8192,
+              "secret": true,
+              "title": "Cookie",
+              "type": "string"
+            },
+            "timeout_ms": {
+              "default": 15000,
+              "description": "单个上游站点请求超时（毫秒）",
+              "maximum": 60000,
+              "minimum": 1000,
+              "type": "integer"
+            },
+            "user_agent": {
+              "maxLength": 512,
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "description": "🍓糯米┃秒播 · 饭太软独立源",
+        "id": "fantairuan-nuomi",
+        "name": "🍓糯米┃秒播",
+        "search": {
+          "supported": false
+        }
+      },
+      {
+        "capabilities": [
+          "home",
+          "catalog",
+          "search",
+          "detail",
+          "play_sources",
+          "resolve_play"
+        ],
+        "config_schema": {
+          "properties": {
+            "cookie": {
+              "description": "需要登录或人机验证的源使用，例如 Bilibili 登录 Cookie、Cloudflare cf_clearance。",
+              "maxLength": 8192,
+              "secret": true,
+              "title": "Cookie",
+              "type": "string"
+            },
+            "timeout_ms": {
+              "default": 15000,
+              "description": "单个上游站点请求超时（毫秒）",
+              "maximum": 60000,
+              "minimum": 1000,
+              "type": "integer"
+            },
+            "user_agent": {
+              "maxLength": 512,
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "description": "💮文采┃秒播 · 饭太软独立源",
+        "id": "fantairuan-wencai",
+        "name": "💮文采┃秒播",
+        "search": {
+          "supported": true
+        }
+      },
+      {
+        "capabilities": [
+          "home",
+          "catalog",
+          "search",
+          "detail",
+          "play_sources",
+          "resolve_play"
+        ],
+        "config_schema": {
+          "properties": {
+            "cookie": {
+              "description": "需要登录或人机验证的源使用，例如 Bilibili 登录 Cookie、Cloudflare cf_clearance。",
+              "maxLength": 8192,
+              "secret": true,
+              "title": "Cookie",
+              "type": "string"
+            },
+            "timeout_ms": {
+              "default": 15000,
+              "description": "单个上游站点请求超时（毫秒）",
+              "maximum": 60000,
+              "minimum": 1000,
+              "type": "integer"
+            },
+            "user_agent": {
+              "maxLength": 512,
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "description": "🧀奶酪┃秒播 · 饭太软独立源",
+        "id": "fantairuan-nailao",
+        "name": "🧀奶酪┃秒播",
+        "search": {
+          "supported": true
+        }
+      },
+      {
+        "capabilities": [
+          "home",
+          "catalog",
+          "search",
+          "detail",
+          "play_sources",
+          "resolve_play"
+        ],
+        "config_schema": {
+          "properties": {
+            "cookie": {
+              "description": "需要登录或人机验证的源使用，例如 Bilibili 登录 Cookie、Cloudflare cf_clearance。",
+              "maxLength": 8192,
+              "secret": true,
+              "title": "Cookie",
+              "type": "string"
+            },
+            "timeout_ms": {
+              "default": 15000,
+              "description": "单个上游站点请求超时（毫秒）",
+              "maximum": 60000,
+              "minimum": 1000,
+              "type": "integer"
+            },
+            "user_agent": {
+              "maxLength": 512,
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "description": "📺热播┃多线 · 饭太软独立源",
+        "id": "fantairuan-rebo",
+        "name": "📺热播┃多线",
+        "search": {
+          "supported": true
+        }
+      },
+      {
+        "capabilities": [
+          "home",
+          "catalog",
+          "search",
+          "detail",
+          "play_sources",
+          "resolve_play"
+        ],
+        "config_schema": {
+          "properties": {
+            "cookie": {
+              "description": "需要登录或人机验证的源使用，例如 Bilibili 登录 Cookie、Cloudflare cf_clearance。",
+              "maxLength": 8192,
+              "secret": true,
+              "title": "Cookie",
+              "type": "string"
+            },
+            "timeout_ms": {
+              "default": 15000,
+              "description": "单个上游站点请求超时（毫秒）",
+              "maximum": 60000,
+              "minimum": 1000,
+              "type": "integer"
+            },
+            "user_agent": {
+              "maxLength": 512,
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "description": "☁️风云┃多线 · 饭太软独立源",
+        "id": "fantairuan-fengyun",
+        "name": "☁️风云┃多线",
+        "search": {
+          "supported": true
+        }
+      },
+      {
+        "capabilities": [
+          "home",
+          "catalog",
+          "search",
+          "detail",
+          "play_sources",
+          "resolve_play"
+        ],
+        "config_schema": {
+          "properties": {
+            "cookie": {
+              "description": "需要登录或人机验证的源使用，例如 Bilibili 登录 Cookie、Cloudflare cf_clearance。",
+              "maxLength": 8192,
+              "secret": true,
+              "title": "Cookie",
+              "type": "string"
+            },
+            "timeout_ms": {
+              "default": 15000,
+              "description": "单个上游站点请求超时（毫秒）",
+              "maximum": 60000,
+              "minimum": 1000,
+              "type": "integer"
+            },
+            "user_agent": {
+              "maxLength": 512,
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "description": "🏝皮蛋┃多线 · 饭太软独立源",
+        "id": "fantairuan-pidan",
+        "name": "🏝皮蛋┃多线",
+        "search": {
+          "supported": true
+        }
+      },
+      {
+        "capabilities": [
+          "home",
+          "catalog",
+          "search",
+          "detail"
+        ],
+        "config_schema": {
+          "properties": {
+            "cookie": {
+              "description": "需要登录或人机验证的源使用，例如 Bilibili 登录 Cookie、Cloudflare cf_clearance。",
+              "maxLength": 8192,
+              "secret": true,
+              "title": "Cookie",
+              "type": "string"
+            },
+            "timeout_ms": {
+              "default": 15000,
+              "description": "单个上游站点请求超时（毫秒）",
+              "maximum": 60000,
+              "minimum": 1000,
+              "type": "integer"
+            },
+            "user_agent": {
+              "maxLength": 512,
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "description": "🐱韩迷┃外剧 · 饭太软独立源",
+        "id": "fantairuan-hanju",
+        "name": "🐱韩迷┃外剧",
+        "search": {
+          "supported": true
+        }
+      },
+      {
+        "capabilities": [
+          "home",
+          "catalog",
+          "detail",
+          "play_sources",
+          "resolve_play"
+        ],
+        "config_schema": {
+          "properties": {
+            "cookie": {
+              "description": "需要登录或人机验证的源使用，例如 Bilibili 登录 Cookie、Cloudflare cf_clearance。",
+              "maxLength": 8192,
+              "secret": true,
+              "title": "Cookie",
+              "type": "string"
+            },
+            "timeout_ms": {
+              "default": 15000,
+              "description": "单个上游站点请求超时（毫秒）",
+              "maximum": 60000,
+              "minimum": 1000,
+              "type": "integer"
+            },
+            "user_agent": {
+              "maxLength": 512,
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "description": "🦊粤迷┃港剧（无搜索：上游搜索接口对所有关键词都返回空数据，影视仓同样拿不到）",
+        "id": "fantairuan-yuemi",
+        "name": "🦊粤迷┃港剧",
+        "search": {
+          "supported": false
+        }
+      },
+      {
+        "capabilities": [
+          "home",
+          "search",
+          "detail",
+          "play_sources",
+          "resolve_play"
+        ],
+        "config_schema": {
+          "properties": {
+            "cookie": {
+              "description": "需要登录或人机验证的源使用，例如 Bilibili 登录 Cookie、Cloudflare cf_clearance。",
+              "maxLength": 8192,
+              "secret": true,
+              "title": "Cookie",
+              "type": "string"
+            },
+            "timeout_ms": {
+              "default": 15000,
+              "description": "单个上游站点请求超时（毫秒）",
+              "maximum": 60000,
+              "minimum": 1000,
+              "type": "integer"
+            },
+            "user_agent": {
+              "maxLength": 512,
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "description": "🅱哔哔合集┃弹幕 · 饭太软独立源",
+        "id": "fantairuan-bili",
+        "name": "🅱哔哔合集┃弹幕",
+        "search": {
+          "supported": true
+        }
+      },
+      {
+        "capabilities": [
+          "search",
+          "detail"
+        ],
+        "config_schema": {
+          "properties": {
+            "cookie": {
+              "description": "需要登录或人机验证的源使用，例如 Bilibili 登录 Cookie、Cloudflare cf_clearance。",
+              "maxLength": 8192,
+              "secret": true,
+              "title": "Cookie",
+              "type": "string"
+            },
+            "timeout_ms": {
+              "default": 15000,
+              "description": "单个上游站点请求超时（毫秒）",
+              "maximum": 60000,
+              "minimum": 1000,
+              "type": "integer"
+            },
+            "user_agent": {
+              "maxLength": 512,
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "description": "🎈盘搜┃四盘（仅搜索与详情：网盘聚合搜索，无首页/分类）",
+        "id": "fantairuan-zpan",
+        "name": "🎈盘搜┃四盘",
+        "search": {
+          "supported": true
+        }
+      },
+      {
+        "capabilities": [
+          "search",
+          "detail"
+        ],
+        "config_schema": {
+          "properties": {
+            "cookie": {
+              "description": "需要登录或人机验证的源使用，例如 Bilibili 登录 Cookie、Cloudflare cf_clearance。",
+              "maxLength": 8192,
+              "secret": true,
+              "title": "Cookie",
+              "type": "string"
+            },
+            "timeout_ms": {
+              "default": 15000,
+              "description": "单个上游站点请求超时（毫秒）",
+              "maximum": 60000,
+              "minimum": 1000,
+              "type": "integer"
+            },
+            "user_agent": {
+              "maxLength": 512,
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "description": "🦋易搜┃四盘（仅搜索与详情：网盘聚合搜索，无首页/分类）",
+        "id": "fantairuan-jpan",
+        "name": "🦋易搜┃四盘",
+        "search": {
+          "supported": true
+        }
+      },
+      {
+        "capabilities": [
+          "search",
+          "detail"
+        ],
+        "config_schema": {
+          "properties": {
+            "cookie": {
+              "description": "需要登录或人机验证的源使用，例如 Bilibili 登录 Cookie、Cloudflare cf_clearance。",
+              "maxLength": 8192,
+              "secret": true,
+              "title": "Cookie",
+              "type": "string"
+            },
+            "timeout_ms": {
+              "default": 15000,
+              "description": "单个上游站点请求超时（毫秒）",
+              "maximum": 60000,
+              "minimum": 1000,
+              "type": "integer"
+            },
+            "user_agent": {
+              "maxLength": 512,
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "description": "🐌盘她┃夸父（仅搜索与详情：网盘聚合搜索，无首页/分类）",
+        "id": "fantairuan-ypanso",
+        "name": "🐌盘她┃夸父",
+        "search": {
+          "supported": true
+        }
+      },
+      {
+        "capabilities": [
+          "search",
+          "detail"
+        ],
+        "config_schema": {
+          "properties": {
+            "cookie": {
+              "description": "需要登录或人机验证的源使用，例如 Bilibili 登录 Cookie、Cloudflare cf_clearance。",
+              "maxLength": 8192,
+              "secret": true,
+              "title": "Cookie",
+              "type": "string"
+            },
+            "timeout_ms": {
+              "default": 15000,
+              "description": "单个上游站点请求超时（毫秒）",
+              "maximum": 60000,
+              "minimum": 1000,
+              "type": "integer"
+            },
+            "user_agent": {
+              "maxLength": 512,
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "description": "🐞盘他┃嘟嘟（仅搜索与详情：网盘聚合搜索，无首页/分类）",
+        "id": "fantairuan-bpanso",
+        "name": "🐞盘他┃嘟嘟",
+        "search": {
+          "supported": true
+        }
+      },
+      {
+        "capabilities": [
+          "home",
+          "catalog",
+          "search",
+          "detail"
+        ],
+        "config_schema": {
+          "properties": {
+            "cookie": {
+              "description": "需要登录或人机验证的源使用，例如 Bilibili 登录 Cookie、Cloudflare cf_clearance。",
+              "maxLength": 8192,
+              "secret": true,
+              "title": "Cookie",
+              "type": "string"
+            },
+            "timeout_ms": {
+              "default": 15000,
+              "description": "单个上游站点请求超时（毫秒）",
+              "maximum": 60000,
+              "minimum": 1000,
+              "type": "integer"
+            },
+            "user_agent": {
+              "maxLength": 512,
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "description": "💡聚剧┃四盘 · 饭太软独立源",
+        "id": "fantairuan-seed",
+        "name": "💡聚剧┃四盘",
+        "search": {
+          "supported": true
+        }
+      },
+      {
+        "capabilities": [
+          "home",
+          "catalog",
+          "search",
+          "detail",
+          "play_sources",
+          "resolve_play"
+        ],
+        "config_schema": {
+          "properties": {
+            "cookie": {
+              "description": "需要登录或人机验证的源使用，例如 Bilibili 登录 Cookie、Cloudflare cf_clearance。",
+              "maxLength": 8192,
+              "secret": true,
+              "title": "Cookie",
+              "type": "string"
+            },
+            "timeout_ms": {
+              "default": 15000,
+              "description": "单个上游站点请求超时（毫秒）",
+              "maximum": 60000,
+              "minimum": 1000,
+              "type": "integer"
+            },
+            "user_agent": {
+              "maxLength": 512,
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "description": "🐯虎牙┃直播 · 饭太软独立源",
+        "id": "fantairuan-huya",
+        "name": "🐯虎牙┃直播",
+        "search": {
+          "supported": true
+        }
+      },
+      {
+        "capabilities": [
+          "home",
+          "catalog",
+          "search",
+          "detail",
+          "play_sources",
+          "resolve_play"
+        ],
+        "config_schema": {
+          "properties": {
+            "cookie": {
+              "description": "需要登录或人机验证的源使用，例如 Bilibili 登录 Cookie、Cloudflare cf_clearance。",
+              "maxLength": 8192,
+              "secret": true,
+              "title": "Cookie",
+              "type": "string"
+            },
+            "timeout_ms": {
+              "default": 15000,
+              "description": "单个上游站点请求超时（毫秒）",
+              "maximum": 60000,
+              "minimum": 1000,
+              "type": "integer"
+            },
+            "user_agent": {
+              "maxLength": 512,
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "description": "🐟斗鱼┃直播 · 饭太软独立源",
+        "id": "fantairuan-douyu",
+        "name": "🐟斗鱼┃直播",
+        "search": {
+          "supported": true
+        }
+      }
+    ]
+  },
+  "live": {
+    "source_definitions": [
+      {
+        "capabilities": [
+          "live_catalog",
+          "live_resolve"
+        ],
+        "config_schema": {
+          "properties": {
+            "config_url": {
+              "default": "https://www.xn--sss604efuw.cc/tv",
+              "description": "饭太软 TVBox 配置地址，用于读取 lives 直播列表",
+              "format": "uri",
+              "type": "string"
+            },
+            "timeout_ms": {
+              "default": 15000,
+              "maximum": 60000,
+              "minimum": 1000,
+              "type": "integer"
+            },
+            "user_agent": {
+              "maxLength": 512,
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "description": "饭太软 TVBox 配置中的 M3U 直播源",
+        "id": "fantairuan-live",
+        "input_formats": [
+          "m3u"
+        ],
+        "name": "饭太软直播"
+      }
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "description": "framework.md 附录 C：c7-register-share-request",
+  "schema": "urn:tvmax:schema:host-capability/models#/$defs/HostCapabilityInvokeRequest",
+  "instance": {
+    "params": {
+      "context": {
+        "trace_id": "t-a210",
+        "source_id": "src_01HZY..."
+      },
+      "input": {
+        "capability": "cloud_drive.share.read",
+        "operation": "register_share",
+        "account_handle": "ah_3kq9...",
+        "input": {
+          "share_url": "https://pan.quark.cn/s/abc123",
+          "password": "x7k2"
+        }
+      }
+    }
+  }
+}

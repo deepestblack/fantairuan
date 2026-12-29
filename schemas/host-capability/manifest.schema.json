@@ -1,0 +1,317 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:tvmax:schema:host-capability/manifest",
+  "title": "TVMax WASM Plugin Manifest",
+  "$comment": "Schema 基线 1.0.0；见 framework.md §11、§22.9。根对象即 Manifest，内嵌插件描述（common/json-rpc#/$defs/PluginDescriptor）",
+  "$ref": "#/$defs/Manifest",
+  "$defs": {
+    "Manifest": {
+      "type": "object",
+      "properties": {
+        "manifest_version": {
+          "const": 1
+        },
+        "plugin_id": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/PluginId"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "version": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/SemVer"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 2048
+        },
+        "logo": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/HttpUri",
+          "description": "插件图标（http/https 绝对 URI），设置页展示"
+        },
+        "dns": {
+          "type": "object",
+          "properties": {
+            "servers": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "url": {
+                    "$ref": "urn:tvmax:schema:common/primitives#/$defs/DohUri"
+                  }
+                },
+                "required": [
+                  "url"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 1,
+              "maxItems": 8
+            }
+          },
+          "required": [
+            "servers"
+          ],
+          "additionalProperties": false,
+          "description": "插件专属 DoH 服务器，省略时使用 Host 内置 DoH；Host 按健康度每批并发 3 个解析器、交叉验证后返回首个确认答案，并缓存 10 分钟"
+        },
+        "publisher": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "website": {
+              "$ref": "urn:tvmax:schema:common/primitives#/$defs/HttpUri"
+            }
+          },
+          "required": [
+            "id",
+            "name"
+          ],
+          "additionalProperties": false
+        },
+        "minimum_protocol_version": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/SemVer",
+          "description": "插件可用的最低 Host 插件协议版本（tvmax-plugin，含 Capability API）；Host 支持不低于此值且向后兼容的协议版本即可安装"
+        },
+        "minimum_host_version": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/SemVer",
+          "description": "插件可用的最低 Host 应用版本（严格 SemVer）；Host 版本不低于此值即可安装"
+        },
+        "runs_untrusted_code": {
+          "type": "boolean",
+          "default": false
+        },
+        "untrusted_code_notice": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1024,
+                "pattern": "^[^/\\\\\\x00][^\\x00]*$",
+                "not": {
+                  "anyOf": [
+                    {
+                      "pattern": "^[A-Za-z]:"
+                    },
+                    {
+                      "pattern": "(^|[/\\\\])\\.\\.([/\\\\]|$)"
+                    }
+                  ]
+                },
+                "description": "相对路径：不得以 / 或 \\ 开头，不得是盘符路径，不得含 .. 段"
+              },
+              "sha256": {
+                "type": "string",
+                "minLength": 64,
+                "maxLength": 64,
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "size": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "path",
+              "sha256",
+              "size"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "signature": {
+          "type": "object",
+          "properties": {
+            "algorithm": {
+              "const": "ed25519"
+            },
+            "key_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "value": {
+              "$ref": "urn:tvmax:schema:common/primitives#/$defs/Base64"
+            }
+          },
+          "required": [
+            "algorithm",
+            "key_id",
+            "value"
+          ],
+          "additionalProperties": false,
+          "description": "覆盖范围：去掉 signature 字段后按 RFC 8785 规范化的 Manifest 字节（§11.2）"
+        },
+        "plugin_config_schema": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "插件级非敏感配置的 JSON Schema（Draft 2020-12 受限子集），不得含 secret 字段"
+        },
+        "vod": {
+          "type": "object",
+          "properties": {
+            "source_definitions": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:tvmax:schema:common/protocol#/$defs/VodSourceDefinition"
+              },
+              "minItems": 1,
+              "maxItems": 256,
+              "description": "id 在同一业务域内唯一（运行时校验）"
+            },
+            "extensions": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:tvmax:schema:vod-domain/models#/$defs/Extension"
+              },
+              "maxItems": 64
+            }
+          },
+          "required": [
+            "source_definitions"
+          ],
+          "additionalProperties": false,
+          "description": "插件提供的点播网站；有此段才会收到 vod.* 方法"
+        },
+        "live": {
+          "type": "object",
+          "properties": {
+            "source_definitions": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:tvmax:schema:common/protocol#/$defs/LiveSourceDefinition"
+              },
+              "minItems": 1,
+              "maxItems": 256,
+              "description": "id 在同一业务域内唯一（运行时校验）"
+            }
+          },
+          "required": [
+            "source_definitions"
+          ],
+          "additionalProperties": false,
+          "description": "插件提供的直播源类型；有此段才会收到 live.* 方法"
+        },
+        "danmaku": {
+          "type": "boolean",
+          "description": "插件提供弹幕；声明后才会收到 danmaku.* 方法"
+        },
+        "subtitle": {
+          "type": "boolean",
+          "description": "插件提供字幕；声明后才会收到 subtitle.* 方法"
+        },
+        "clouddrive": {
+          "type": "object",
+          "properties": {
+            "provider_definitions": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:tvmax:schema:common/protocol#/$defs/CloudDriveProviderDefinition"
+              },
+              "minItems": 1,
+              "maxItems": 64
+            }
+          },
+          "required": [
+            "provider_definitions"
+          ],
+          "additionalProperties": false,
+          "description": "插件提供的云盘 Provider；有此段才会收到 clouddrive.* 方法"
+        }
+      },
+      "required": [
+        "manifest_version",
+        "plugin_id",
+        "name",
+        "version",
+        "publisher",
+        "minimum_protocol_version",
+        "minimum_host_version",
+        "plugin_config_schema"
+      ],
+      "additionalProperties": false,
+      "description": "安装契约 + 插件自描述：身份、制品与签名、协议版本、第三方代码声明，以及插件配置 Schema、网站与直播源定义（§11.4）。没有权限声明（§12）。插件固定为 WASM，模块固定为安装根目录下的 plugin.wasm，不声明 runtime 或平台矩阵；files 由打包写入",
+      "anyOf": [
+        {
+          "required": [
+            "vod"
+          ]
+        },
+        {
+          "required": [
+            "live"
+          ]
+        },
+        {
+          "properties": {
+            "danmaku": {
+              "const": true
+            }
+          },
+          "required": [
+            "danmaku"
+          ]
+        },
+        {
+          "properties": {
+            "subtitle": {
+              "const": true
+            }
+          },
+          "required": [
+            "subtitle"
+          ]
+        },
+        {
+          "required": [
+            "clouddrive"
+          ]
+        }
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "runs_untrusted_code": {
+                "const": true
+              }
+            },
+            "required": [
+              "runs_untrusted_code"
+            ]
+          },
+          "then": {
+            "required": [
+              "untrusted_code_notice"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

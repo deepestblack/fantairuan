@@ -1,0 +1,14 @@
+{
+  "description": "LiveStream.url 只允许媒体 scheme",
+  "schema": "urn:tvmax:schema:live-domain/models#/$defs/LiveStream",
+  "instance": {
+    "stream_id": "s1",
+    "protocol": "hls",
+    "url": "javascript:alert(1)",
+    "priority": 0
+  },
+  "expect": {
+    "keyword": "pattern",
+    "path": "/url"
+  }
+}

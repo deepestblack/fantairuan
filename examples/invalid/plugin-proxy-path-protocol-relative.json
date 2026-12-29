@@ -1,0 +1,14 @@
+{
+  "description": "proxy_path 不得以 // 开头",
+  "schema": "urn:tvmax:schema:vod-domain/models#/$defs/VODMediaCandidate",
+  "instance": {
+    "id": "c1",
+    "protocol": "hls",
+    "delivery": "plugin_proxy",
+    "proxy_path": "//evil.example.com/a"
+  },
+  "expect": {
+    "keyword": "not",
+    "path": "/proxy_path"
+  }
+}

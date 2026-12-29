@@ -1,0 +1,25 @@
+{
+  "description": "网盘文件解析能力必须显式给出 account_handle",
+  "schema": "urn:tvmax:schema:host-capability/models#/$defs/HostCapabilityInvokeRequest",
+  "instance": {
+    "params": {
+      "context": {
+        "trace_id": "t-a210",
+        "source_id": "src_01HZY..."
+      },
+      "input": {
+        "capability": "cloud_drive.file.resolve",
+        "operation": "get_playback",
+        "input": {
+          "cloud_resource_id": "cr_01HZY...",
+          "file_id": "file-1"
+        }
+      }
+    }
+  },
+  "expect": {
+    "keyword": "required",
+    "path": "/params/input",
+    "property": "account_handle"
+  }
+}

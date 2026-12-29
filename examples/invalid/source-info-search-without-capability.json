@@ -1,0 +1,20 @@
+{
+  "description": "search.supported=true 时 capabilities 必须含 search",
+  "schema": "urn:tvmax:schema:vod-domain/models#/$defs/SourceInfo",
+  "instance": {
+    "source_id": "s",
+    "name": "n",
+    "source_definition_id": "foo",
+    "capabilities": [
+      "home"
+    ],
+    "search": {
+      "supported": true
+    },
+    "episode_loading": "eager"
+  },
+  "expect": {
+    "keyword": "contains",
+    "path": "/capabilities"
+  }
+}

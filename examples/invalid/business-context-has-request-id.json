@@ -1,0 +1,16 @@
+{
+  "description": "请求 ID 只用 JSON-RPC id，context 不重复",
+  "schema": "urn:tvmax:schema:common/primitives#/$defs/HostVodBusinessContext",
+  "instance": {
+    "trace_id": "t-91c0",
+    "deadline_unix_ms": 1764000110000,
+    "source_id": "src_01HZY...",
+    "locale": "zh-CN",
+    "request_id": "h-42"
+  },
+  "expect": {
+    "keyword": "additionalProperties",
+    "path": "",
+    "property": "request_id"
+  }
+}

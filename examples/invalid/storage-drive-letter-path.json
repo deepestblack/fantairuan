@@ -1,0 +1,15 @@
+{
+  "description": "Storage 路径不得是盘符路径",
+  "schema": "urn:tvmax:schema:host-capability/models#/$defs/CapabilityRequest",
+  "instance": {
+    "capability": "storage.read",
+    "operation": "read",
+    "input": {
+      "relative_path": "C:windows/x"
+    }
+  },
+  "expect": {
+    "keyword": "not",
+    "path": "/input/relative_path"
+  }
+}

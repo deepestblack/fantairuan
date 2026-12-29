@@ -1,0 +1,10 @@
+{
+  "description": "candidate-plugin-proxy",
+  "schema": "urn:tvmax:schema:vod-domain/models#/$defs/VODMediaCandidate",
+  "instance": {
+    "id": "c2",
+    "protocol": "hls",
+    "delivery": "plugin_proxy",
+    "proxy_path": "m3u8?id=12345"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "description": "framework.md 附录 C：c4-capability-http-request",
+  "schema": "urn:tvmax:schema:host-capability/models#/$defs/HostCapabilityInvokeRequest",
+  "instance": {
+    "params": {
+      "context": {
+        "trace_id": "t-91c0",
+        "deadline_unix_ms": 1764000110000,
+        "source_id": "src_01HZY..."
+      },
+      "input": {
+        "capability": "http.request",
+        "operation": "request",
+        "input": {
+          "method": "GET",
+          "url": "https://api.example.com/search?q=%E4%B8%89%E4%BD%93",
+          "headers": {
+            "Accept": "application/json"
+          },
+          "timeout_ms": 8000
+        }
+      }
+    }
+  }
+}

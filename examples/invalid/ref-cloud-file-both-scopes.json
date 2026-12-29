@@ -1,0 +1,16 @@
+{
+  "description": "cloud_file 的 cloud_resource_id 与 account_handle 只能二选一",
+  "schema": "urn:tvmax:schema:vod-domain/models#/$defs/ResourceRef",
+  "instance": {
+    "id": "r1",
+    "kind": "cloud_file",
+    "provider": "quark",
+    "external_id": "f1",
+    "cloud_resource_id": "cr1",
+    "account_handle": "ah1"
+  },
+  "expect": {
+    "keyword": "oneOf",
+    "path": ""
+  }
+}

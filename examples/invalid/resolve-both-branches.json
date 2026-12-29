@@ -1,0 +1,13 @@
+{
+  "description": "kind=candidates 时不得出现 resource_refs",
+  "schema": "urn:tvmax:schema:vod-spider-protocol/methods#/$defs/ResolveResult",
+  "instance": {
+    "kind": "candidates",
+    "candidates": [],
+    "resource_refs": []
+  },
+  "expect": {
+    "keyword": "not",
+    "path": ""
+  }
+}

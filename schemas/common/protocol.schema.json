@@ -1,0 +1,665 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:tvmax:schema:common/protocol",
+  "title": "TVMax WASM ABI envelope、方法表与系统方法",
+  "$comment": "唯一 envelope 是 WASM ABI（alloc/invoke + in/out 缓冲）：请求 {method, params}，响应 {result} 或 {error}。历史上的 JSON-RPC 2.0 stdio 传输（版本字段、请求 id、通知帧、取消帧与长度分帧）已在 T-19 从契约删除，运行时残留由 T-20 删除。每个方法的超时预算见 x-methods[*].method_timeout_ms（framework §10.6）。",
+  "x-methods": {
+    "system.initialize": {
+      "direction": "host_to_plugin",
+      "input": "#/$defs/SystemInitializeInput",
+      "result": "#/$defs/InitializeResult",
+      "method_timeout_ms": 10000
+    },
+    "system.health": {
+      "direction": "host_to_plugin",
+      "input": "#/$defs/EmptyInput",
+      "result": "#/$defs/HealthResult",
+      "method_timeout_ms": 15000
+    },
+    "system.close": {
+      "direction": "host_to_plugin",
+      "input": "#/$defs/SystemCloseInput",
+      "result": "#/$defs/SystemCloseResult",
+      "method_timeout_ms": 15000
+    }
+  },
+  "$defs": {
+    "Limits": {
+      "type": "object",
+      "properties": {
+        "max_message_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 25165824
+        },
+        "max_concurrent_requests": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_inflight_capability_calls": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "default_timeout_ms": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "http_body_max_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16777216
+        }
+      },
+      "required": [
+        "max_message_bytes",
+        "max_concurrent_requests",
+        "max_inflight_capability_calls",
+        "default_timeout_ms",
+        "http_body_max_bytes"
+      ],
+      "additionalProperties": false
+    },
+    "SystemInitializeInput": {
+      "type": "object",
+      "properties": {
+        "host_version": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/SemVer"
+        },
+        "supported_protocol_versions": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:tvmax:schema:common/primitives#/$defs/SemVer"
+          },
+          "minItems": 1,
+          "maxItems": 32,
+          "uniqueItems": true,
+          "description": "Host 支持且不低于 Manifest minimum_protocol_version 的插件协议版本"
+        },
+        "plugin_config": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "插件级非敏感配置，按 Manifest 的 plugin_config_schema 校验；首次启动为 {}；不含 secret"
+        },
+        "limits": {
+          "$ref": "#/$defs/Limits"
+        }
+      },
+      "required": [
+        "host_version",
+        "supported_protocol_versions",
+        "plugin_config",
+        "limits"
+      ],
+      "additionalProperties": false,
+      "description": "握手唯一的一次往返（§10.5）：插件从 supported_protocol_versions 中选一个返回；没有可用版本时返回 UNSUPPORTED_PROTOCOL_VERSION"
+    },
+    "VodSourceDefinition": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9][a-z0-9_-]*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "description": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 2048
+        },
+        "icon_url": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/HttpUri"
+        },
+        "homepage_url": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/HttpUri"
+        },
+        "cover_orientation": {
+          "type": "string",
+          "enum": [
+            "portrait",
+            "landscape"
+          ],
+          "description": "该网站封面图的朝向：portrait 竖版（2:3 海报框，默认）、landscape 横版（16:9 框）；Host 按此决定列表卡片的封面框比例，插件不得为单个条目混用朝向"
+        },
+        "config_schema": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "该网站 SourceInstance 配置的 JSON Schema（Draft 2020-12 受限子集，§23.12.4），可含 secret: true 字段"
+        },
+        "capabilities": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:tvmax:schema:vod-domain/models#/$defs/VodCapabilityId"
+          },
+          "minItems": 1,
+          "maxItems": 16,
+          "uniqueItems": true,
+          "description": "该网站可能提供的能力上限；SourceInfo.capabilities 只能收窄"
+        },
+        "search": {
+          "$ref": "urn:tvmax:schema:vod-domain/models#/$defs/SearchDeclaration"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "config_schema",
+        "capabilities",
+        "search"
+      ],
+      "additionalProperties": true,
+      "description": "一个点播网站（数据源）的定义；一个插件可提供多个网站（§5、§11.4）",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "search": {
+                "properties": {
+                  "supported": {
+                    "const": true
+                  }
+                }
+              }
+            },
+            "required": [
+              "search"
+            ]
+          },
+          "then": {
+            "properties": {
+              "capabilities": {
+                "contains": {
+                  "const": "search"
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "capabilities": {
+                "not": {
+                  "contains": {
+                    "const": "search"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "capabilities": {
+              "contains": {
+                "enum": [
+                  "home",
+                  "catalog",
+                  "search"
+                ]
+              }
+            }
+          },
+          "description": "至少提供首页、分类或搜索之一，否则不构成可用的数据源"
+        }
+      ]
+    },
+    "LiveSourceDefinition": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9][a-z0-9_-]*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "description": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 2048
+        },
+        "icon_url": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/HttpUri"
+        },
+        "input_formats": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          },
+          "maxItems": 16,
+          "uniqueItems": true
+        },
+        "config_schema": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "该直播源配置的 JSON Schema（Draft 2020-12 受限子集），可含 secret: true 字段"
+        },
+        "capabilities": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:tvmax:schema:live-domain/models#/$defs/LiveCapabilityId"
+          },
+          "minItems": 2,
+          "maxItems": 16,
+          "uniqueItems": true,
+          "description": "能力上限，必须包含 live_catalog 与 live_resolve；LiveSourceInfo.capabilities 只能收窄"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "config_schema",
+        "capabilities"
+      ],
+      "additionalProperties": true,
+      "description": "插件可提供的一类直播源（例如某服务商、某种接入方式）；一个插件可提供多个（§11.4）",
+      "allOf": [
+        {
+          "properties": {
+            "capabilities": {
+              "allOf": [
+                {
+                  "contains": {
+                    "const": "live_catalog"
+                  }
+                },
+                {
+                  "contains": {
+                    "const": "live_resolve"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "CloudDriveProviderDefinition": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9][a-z0-9_-]*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "auth_stability": {
+          "enum": [
+            "official",
+            "reverse_engineered"
+          ]
+        },
+        "auth_methods": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "qr_login",
+              "token_import",
+              "password_login",
+              "cookie_import",
+              "webview_login",
+              "oauth2",
+              "device_code"
+            ]
+          },
+          "maxItems": 8,
+          "uniqueItems": true
+        },
+        "share_hosts": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 253
+          },
+          "maxItems": 64,
+          "uniqueItems": true,
+          "description": "该 Provider 负责的分享域名；空表示只支持账号，不参与分享 URL 路由"
+        },
+        "capabilities": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "share_browse",
+              "share_save",
+              "transfer_clean",
+              "subtitles",
+              "download",
+              "account_status",
+              "refresh"
+            ]
+          },
+          "maxItems": 16,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "auth_stability",
+        "auth_methods",
+        "capabilities"
+      ],
+      "additionalProperties": true,
+      "description": "插件提供的云盘 Provider；Provider ID 由插件本地唯一，Host 注册为 plugin_id/local_id"
+    },
+    "PluginDescriptor": {
+      "type": "object",
+      "properties": {
+        "plugin_config_schema": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "插件级非敏感配置的 JSON Schema（Draft 2020-12 受限子集），不得含 secret 字段"
+        },
+        "vod": {
+          "type": "object",
+          "properties": {
+            "source_definitions": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:tvmax:schema:common/protocol#/$defs/VodSourceDefinition"
+              },
+              "minItems": 1,
+              "maxItems": 256,
+              "description": "id 在同一业务域内唯一（运行时校验）"
+            },
+            "extensions": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:tvmax:schema:vod-domain/models#/$defs/Extension"
+              },
+              "maxItems": 64
+            }
+          },
+          "required": [
+            "source_definitions"
+          ],
+          "additionalProperties": true,
+          "description": "插件提供的点播网站；有此段才会收到 vod.* 方法"
+        },
+        "live": {
+          "type": "object",
+          "properties": {
+            "source_definitions": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:tvmax:schema:common/protocol#/$defs/LiveSourceDefinition"
+              },
+              "minItems": 1,
+              "maxItems": 256,
+              "description": "id 在同一业务域内唯一（运行时校验）"
+            }
+          },
+          "required": [
+            "source_definitions"
+          ],
+          "additionalProperties": true,
+          "description": "插件提供的直播源类型；有此段才会收到 live.* 方法"
+        },
+        "danmaku": {
+          "type": "boolean",
+          "description": "插件提供弹幕；声明后才会收到 danmaku.* 方法"
+        },
+        "subtitle": {
+          "type": "boolean",
+          "description": "插件提供字幕；声明后才会收到 subtitle.* 方法"
+        },
+        "clouddrive": {
+          "type": "object",
+          "properties": {
+            "provider_definitions": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:tvmax:schema:common/protocol#/$defs/CloudDriveProviderDefinition"
+              },
+              "minItems": 1,
+              "maxItems": 64
+            }
+          },
+          "required": [
+            "provider_definitions"
+          ],
+          "additionalProperties": true,
+          "description": "插件提供的云盘 Provider；有此段才会收到 clouddrive.* 方法"
+        }
+      },
+      "required": [
+        "plugin_config_schema"
+      ],
+      "additionalProperties": true,
+      "description": "Manifest 的插件描述段（§11.4）：插件提供的网站、能力、搜索声明与配置 Schema。受 Manifest 签名保护；只随插件版本变化，Host 安装时读取，不需要启动插件",
+      "anyOf": [
+        {
+          "required": [
+            "vod"
+          ]
+        },
+        {
+          "required": [
+            "live"
+          ]
+        },
+        {
+          "required": [
+            "clouddrive"
+          ]
+        },
+        {
+          "properties": {
+            "danmaku": {
+              "const": true
+            }
+          },
+          "required": [
+            "danmaku"
+          ]
+        },
+        {
+          "properties": {
+            "subtitle": {
+              "const": true
+            }
+          },
+          "required": [
+            "subtitle"
+          ]
+        }
+      ]
+    },
+    "InitializeResult": {
+      "type": "object",
+      "properties": {
+        "protocol_version": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/SemVer",
+          "description": "插件选定的协议版本，必须在 supported_protocol_versions 中"
+        },
+        "plugin_info": {
+          "type": "object",
+          "properties": {
+            "plugin_id": {
+              "$ref": "urn:tvmax:schema:common/primitives#/$defs/PluginId"
+            },
+            "version": {
+              "$ref": "urn:tvmax:schema:common/primitives#/$defs/SemVer"
+            },
+            "runtime_version": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "plugin_id",
+            "version",
+            "runtime_version"
+          ],
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "protocol_version",
+        "plugin_info"
+      ],
+      "additionalProperties": true,
+      "description": "plugin_info.plugin_id 与 version 必须与 Manifest 一致，否则 PROTOCOL_MISMATCH；返回即就绪，Host 随后可发送业务请求"
+    },
+    "HealthResult": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "healthy",
+            "degraded",
+            "unavailable"
+          ]
+        },
+        "uptime_ms": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/DurationMs"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1024
+        }
+      },
+      "required": [
+        "status",
+        "uptime_ms"
+      ],
+      "additionalProperties": true,
+      "description": "插件进程级健康；单个数据源的健康由 Host 根据调用结果统计（§22.13）"
+    },
+    "SystemCloseInput": {
+      "type": "object",
+      "properties": {
+        "graceful": {
+          "type": "boolean"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 256
+        }
+      },
+      "required": [
+        "graceful"
+      ],
+      "additionalProperties": false
+    },
+    "SystemCloseResult": {
+      "type": "object",
+      "properties": {
+        "closed": {
+          "const": true
+        }
+      },
+      "required": [
+        "closed"
+      ],
+      "additionalProperties": true
+    },
+    "EmptyInput": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "WasmInvokeRequest": {
+      "type": "object",
+      "description": "唯一 envelope（WASM ABI）：Host 把该 JSON 写入插件 in 缓冲后调用 invoke；不含协议版本字段、请求 ID、通知或取消帧。",
+      "properties": {
+        "method": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "x-methods 的键"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "按 x-methods[method].input 校验"
+        }
+      },
+      "required": [
+        "method"
+      ],
+      "additionalProperties": false
+    },
+    "WasmInvokeResponse": {
+      "type": "object",
+      "description": "唯一 envelope（WASM ABI）响应：插件把该 JSON 写入 out 缓冲并返回长度；result 与 error 二选一。",
+      "properties": {
+        "result": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "按 x-methods[method].result 校验"
+        },
+        "error": {
+          "$ref": "#/$defs/WasmError"
+        }
+      },
+      "additionalProperties": false
+    },
+    "WasmError": {
+      "type": "object",
+      "description": "唯一的错误 payload（WASM ABI）。业务错误统一 -32000 且必须携带 data（ErrorData）；协议错误只能是 -32700/-32600/-32601/-32602。插件不得返回 Host 内部错误码。",
+      "properties": {
+        "code": {
+          "type": "integer"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1024
+        },
+        "data": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/ErrorData"
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ],
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "code": {
+            "const": -32000
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "data"
+        ],
+        "description": "业务错误统一 -32000，必须携带 error.data"
+      },
+      "else": {
+        "properties": {
+          "code": {
+            "enum": [
+              -32700,
+              -32600,
+              -32601,
+              -32602
+            ]
+          }
+        }
+      }
+    }
+  }
+}

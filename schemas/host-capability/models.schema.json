@@ -1,0 +1,1918 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:tvmax:schema:host-capability/models",
+  "title": "TVMax Host Capability API models",
+  "$comment": "Schema 基线 1.0.0；见 framework.md §22.10–§22.12",
+  "x-operations": {
+    "http.request": {
+      "request": {
+        "input": "#/$defs/HttpRequestRequestInput",
+        "output": "#/$defs/HttpRequestRequestOutput"
+      },
+      "batch": {
+        "input": "#/$defs/HttpRequestBatchInput",
+        "output": "#/$defs/HttpRequestBatchOutput"
+      }
+    },
+    "session.cookie.read": {
+      "get": {
+        "input": "#/$defs/SessionCookieReadGetInput",
+        "output": "#/$defs/SessionCookieReadGetOutput"
+      }
+    },
+    "session.cookie.write": {
+      "set": {
+        "input": "#/$defs/SessionCookieWriteSetInput",
+        "output": "#/$defs/SessionCookieWriteSetOutput"
+      },
+      "delete": {
+        "input": "#/$defs/SessionCookieWriteDeleteInput",
+        "output": "#/$defs/SessionCookieWriteDeleteOutput"
+      }
+    },
+    "source.secret.read": {
+      "get": {
+        "input": "#/$defs/SourceSecretReadGetInput",
+        "output": "#/$defs/SourceSecretReadGetOutput"
+      }
+    },
+    "storage.read": {
+      "read": {
+        "input": "#/$defs/StorageReadReadInput",
+        "output": "#/$defs/StorageReadReadOutput"
+      },
+      "list": {
+        "input": "#/$defs/StorageReadListInput",
+        "output": "#/$defs/StorageReadListOutput"
+      }
+    },
+    "storage.write": {
+      "write": {
+        "input": "#/$defs/StorageWriteWriteInput",
+        "output": "#/$defs/StorageWriteWriteOutput"
+      },
+      "delete": {
+        "input": "#/$defs/StorageWriteDeleteInput",
+        "output": "#/$defs/StorageWriteDeleteOutput"
+      }
+    },
+    "cloud_drive.accounts.list": {
+      "list_authorized": {
+        "input": "#/$defs/CloudDriveAccountsListListAuthorizedInput",
+        "output": "#/$defs/CloudDriveAccountsListListAuthorizedOutput"
+      }
+    },
+    "cloud_drive.share.read": {
+      "register_share": {
+        "input": "#/$defs/CloudDriveShareReadRegisterShareInput",
+        "output": "#/$defs/CloudDriveShareReadRegisterShareOutput"
+      },
+      "list_files": {
+        "input": "#/$defs/CloudDriveShareReadListFilesInput",
+        "output": "#/$defs/CloudDriveShareReadListFilesOutput"
+      }
+    },
+    "cloud_drive.file.resolve": {
+      "get_metadata": {
+        "input": "#/$defs/CloudDriveFileResolveGetMetadataInput",
+        "output": "#/$defs/CloudDriveFileResolveGetMetadataOutput"
+      },
+      "get_playback": {
+        "input": "#/$defs/CloudDriveFileResolveGetPlaybackInput",
+        "output": "#/$defs/CloudDriveFileResolveGetPlaybackOutput"
+      }
+    },
+    "proxy.request": {
+      "open": {
+        "input": "#/$defs/ProxyRequestOpenInput",
+        "output": "#/$defs/ProxyRequestOpenOutput"
+      },
+      "close": {
+        "input": "#/$defs/ProxyRequestCloseInput",
+        "output": "#/$defs/ProxyRequestCloseOutput"
+      }
+    }
+  },
+  "$defs": {
+    "CapabilityId": {
+      "enum": [
+        "http.request",
+        "session.cookie.read",
+        "session.cookie.write",
+        "source.secret.read",
+        "storage.read",
+        "storage.write",
+        "cloud_drive.accounts.list",
+        "cloud_drive.share.read",
+        "cloud_drive.file.resolve",
+        "proxy.request"
+      ],
+      "description": "§22.10；全部 Capability 都是默认可用的基础能力"
+    },
+    "DriveAccountHandle": {
+      "type": "object",
+      "properties": {
+        "account_handle": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Id"
+        },
+        "provider": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "display_name": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 128
+        },
+        "status": {
+          "enum": [
+            "authorized",
+            "expired",
+            "reauth_required",
+            "error"
+          ],
+          "description": "§23.5.3；revoked 账号不会出现在授权列表"
+        }
+      },
+      "required": [
+        "account_handle",
+        "provider",
+        "display_name"
+      ],
+      "additionalProperties": false
+    },
+    "ShareInfo": {
+      "type": "object",
+      "properties": {
+        "cloud_resource_id": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Id"
+        },
+        "provider": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "title": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 512
+        },
+        "root_file_id": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Id"
+        },
+        "expires_at": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Timestamp"
+        },
+        "requires_password": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "cloud_resource_id",
+        "provider",
+        "root_file_id",
+        "requires_password"
+      ],
+      "additionalProperties": false
+    },
+    "DriveFile": {
+      "type": "object",
+      "properties": {
+        "file_id": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "is_directory": {
+          "type": "boolean"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mime_type": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "modified_at": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Timestamp"
+        }
+      },
+      "required": [
+        "file_id",
+        "name",
+        "is_directory"
+      ],
+      "additionalProperties": false
+    },
+    "DrivePlaybackCapability": {
+      "type": "object",
+      "properties": {
+        "capability_handle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "protocol": {
+          "$ref": "urn:tvmax:schema:vod-domain/models#/$defs/MediaProtocol"
+        },
+        "expires_at": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Timestamp"
+        }
+      },
+      "required": [
+        "capability_handle",
+        "protocol"
+      ],
+      "additionalProperties": false
+    },
+    "StorageEntry": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "is_directory": {
+          "type": "boolean"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "modified_at": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Timestamp"
+        }
+      },
+      "required": [
+        "name",
+        "is_directory"
+      ],
+      "additionalProperties": false
+    },
+    "Cookie": {
+      "type": "object",
+      "properties": {
+        "domain": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 253,
+          "pattern": "^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$",
+          "not": {
+            "pattern": "^[0-9.]+$"
+          }
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "value": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 4096
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "expires_at": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Timestamp"
+        }
+      },
+      "required": [
+        "domain",
+        "name",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "HttpRequestRequestInput": {
+      "type": "object",
+      "properties": {
+        "method": {
+          "enum": [
+            "GET",
+            "HEAD",
+            "POST",
+            "PUT",
+            "PATCH",
+            "DELETE",
+            "OPTIONS"
+          ]
+        },
+        "url": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/HttpUri"
+        },
+        "headers": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Headers"
+        },
+        "body_base64": {
+          "type": "string",
+          "pattern": "^([A-Za-z0-9+/]{4})*([A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$",
+          "contentEncoding": "base64",
+          "maxLength": 5592408,
+          "description": "base64；原始字节 ≤ 4 MiB"
+        },
+        "timeout_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 60000
+        },
+        "follow_redirects": {
+          "type": "boolean",
+          "default": true,
+          "description": "true：Host 自动跟随重定向（最多 10 跳，每跳重新执行网络地址策略）；false：原样返回 3xx 响应，由插件自行处理 Location"
+        },
+        "retry": {
+          "type": "boolean",
+          "default": true,
+          "description": "true：幂等方法遇 429/502/503/504/520-524 或连接中断时 Host 退避重试至多 2 次；false：不重试，嗅探测速时用，避免退避污染延迟"
+        }
+      },
+      "required": [
+        "method",
+        "url"
+      ],
+      "additionalProperties": false,
+      "description": "可访问任意公网主机、端口与方法；只受网络地址策略与资源配额约束（§12.2），不按域名授权"
+    },
+    "HttpRequestRequestOutput": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 599
+        },
+        "headers": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Headers"
+        },
+        "body_base64": {
+          "type": "string",
+          "pattern": "^([A-Za-z0-9+/]{4})*([A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$",
+          "contentEncoding": "base64",
+          "maxLength": 22369624,
+          "description": "base64；原始字节 ≤ 16 MiB"
+        },
+        "final_url": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/HttpUri",
+          "description": "跟随重定向后实际返回响应的地址；未发生重定向时等于请求 url。插件可据此发现站点新域名"
+        },
+        "redirects": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:tvmax:schema:common/primitives#/$defs/HttpUri"
+          },
+          "maxItems": 10,
+          "description": "按顺序经过的重定向目标（不含请求 url）"
+        }
+      },
+      "required": [
+        "status",
+        "headers",
+        "body_base64",
+        "final_url"
+      ],
+      "additionalProperties": false
+    },
+    "SessionCookieReadGetInput": {
+      "type": "object",
+      "properties": {
+        "domain": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 253,
+          "pattern": "^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$",
+          "not": {
+            "pattern": "^[0-9.]+$"
+          }
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      },
+      "required": [
+        "domain"
+      ],
+      "additionalProperties": false
+    },
+    "SessionCookieReadGetOutput": {
+      "type": "object",
+      "properties": {
+        "cookies": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:tvmax:schema:host-capability/models#/$defs/Cookie"
+          },
+          "maxItems": 256
+        }
+      },
+      "required": [
+        "cookies"
+      ],
+      "additionalProperties": false,
+      "description": "单次结果 ≤ 256 KiB，运行时校验"
+    },
+    "SessionCookieWriteSetInput": {
+      "type": "object",
+      "properties": {
+        "domain": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 253,
+          "pattern": "^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$",
+          "not": {
+            "pattern": "^[0-9.]+$"
+          }
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "value": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 4096
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "expires_at": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Timestamp"
+        }
+      },
+      "required": [
+        "domain",
+        "name",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "SessionCookieWriteSetOutput": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "SessionCookieWriteDeleteInput": {
+      "type": "object",
+      "properties": {
+        "domain": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 253,
+          "pattern": "^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$",
+          "not": {
+            "pattern": "^[0-9.]+$"
+          }
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      },
+      "required": [
+        "domain",
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "SessionCookieWriteDeleteOutput": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "SourceSecretReadGetInput": {
+      "type": "object",
+      "properties": {
+        "field": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "field"
+      ],
+      "additionalProperties": false
+    },
+    "SourceSecretReadGetOutput": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 65536
+        }
+      },
+      "required": [
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "StorageReadReadInput": {
+      "type": "object",
+      "properties": {
+        "relative_path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024,
+          "pattern": "^[^/\\\\\\x00][^\\x00]*$",
+          "not": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z]:"
+              },
+              {
+                "pattern": "(^|[/\\\\])\\.\\.([/\\\\]|$)"
+              }
+            ]
+          },
+          "description": "相对路径：不得以 / 或 \\ 开头，不得是盘符路径，不得含 .. 段"
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4194304
+        }
+      },
+      "required": [
+        "relative_path"
+      ],
+      "additionalProperties": false
+    },
+    "StorageReadReadOutput": {
+      "type": "object",
+      "properties": {
+        "data_base64": {
+          "type": "string",
+          "pattern": "^([A-Za-z0-9+/]{4})*([A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$",
+          "contentEncoding": "base64",
+          "maxLength": 5592408,
+          "description": "base64；原始字节 ≤ 4 MiB"
+        },
+        "eof": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "data_base64",
+        "eof"
+      ],
+      "additionalProperties": false
+    },
+    "StorageReadListInput": {
+      "type": "object",
+      "properties": {
+        "relative_path": {
+          "type": "string",
+          "maxLength": 1024,
+          "pattern": "^([^/\\\\\\x00][^\\x00]*)?$",
+          "not": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z]:"
+              },
+              {
+                "pattern": "(^|[/\\\\])\\.\\.([/\\\\]|$)"
+              }
+            ]
+          },
+          "description": "相对路径或空字符串（根目录）"
+        },
+        "page_request": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/PageRequestCursor"
+        }
+      },
+      "required": [
+        "relative_path",
+        "page_request"
+      ],
+      "additionalProperties": false
+    },
+    "StorageReadListOutput": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:tvmax:schema:host-capability/models#/$defs/StorageEntry"
+          },
+          "maxItems": 100
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "总数未知时省略，不得填 -1"
+        },
+        "has_more": {
+          "type": "boolean"
+        },
+        "next_cursor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        }
+      },
+      "required": [
+        "items",
+        "has_more"
+      ],
+      "additionalProperties": true,
+      "description": "cursor 模式结果：has_more=true 时必须有 next_cursor，has_more=false 时不得有",
+      "if": {
+        "properties": {
+          "has_more": {
+            "const": true
+          }
+        },
+        "required": [
+          "has_more"
+        ]
+      },
+      "then": {
+        "required": [
+          "next_cursor"
+        ]
+      },
+      "else": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "next_cursor"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "StorageWriteWriteInput": {
+      "type": "object",
+      "properties": {
+        "relative_path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024,
+          "pattern": "^[^/\\\\\\x00][^\\x00]*$",
+          "not": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z]:"
+              },
+              {
+                "pattern": "(^|[/\\\\])\\.\\.([/\\\\]|$)"
+              }
+            ]
+          },
+          "description": "相对路径：不得以 / 或 \\ 开头，不得是盘符路径，不得含 .. 段"
+        },
+        "data_base64": {
+          "type": "string",
+          "pattern": "^([A-Za-z0-9+/]{4})*([A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$",
+          "contentEncoding": "base64",
+          "maxLength": 5592408,
+          "description": "base64；原始字节 ≤ 4 MiB"
+        },
+        "append": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "relative_path",
+        "data_base64"
+      ],
+      "additionalProperties": false
+    },
+    "StorageWriteWriteOutput": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "StorageWriteDeleteInput": {
+      "type": "object",
+      "properties": {
+        "relative_path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024,
+          "pattern": "^[^/\\\\\\x00][^\\x00]*$",
+          "not": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z]:"
+              },
+              {
+                "pattern": "(^|[/\\\\])\\.\\.([/\\\\]|$)"
+              }
+            ]
+          },
+          "description": "相对路径：不得以 / 或 \\ 开头，不得是盘符路径，不得含 .. 段"
+        }
+      },
+      "required": [
+        "relative_path"
+      ],
+      "additionalProperties": false
+    },
+    "StorageWriteDeleteOutput": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "CloudDriveAccountsListListAuthorizedInput": {
+      "type": "object",
+      "properties": {
+        "provider": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "provider"
+      ],
+      "additionalProperties": false
+    },
+    "CloudDriveAccountsListListAuthorizedOutput": {
+      "type": "object",
+      "properties": {
+        "accounts": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:tvmax:schema:host-capability/models#/$defs/DriveAccountHandle"
+          },
+          "maxItems": 64
+        }
+      },
+      "required": [
+        "accounts"
+      ],
+      "additionalProperties": false
+    },
+    "CloudDriveShareReadRegisterShareInput": {
+      "type": "object",
+      "properties": {
+        "share_url": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/HttpUri"
+        },
+        "password": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "share_url"
+      ],
+      "additionalProperties": false
+    },
+    "CloudDriveShareReadRegisterShareOutput": {
+      "$ref": "urn:tvmax:schema:host-capability/models#/$defs/ShareInfo"
+    },
+    "CloudDriveShareReadListFilesInput": {
+      "type": "object",
+      "properties": {
+        "cloud_resource_id": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Id"
+        },
+        "parent_file_id": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Id"
+        },
+        "page_request": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/PageRequestCursor"
+        }
+      },
+      "required": [
+        "cloud_resource_id",
+        "page_request"
+      ],
+      "additionalProperties": false
+    },
+    "CloudDriveShareReadListFilesOutput": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:tvmax:schema:host-capability/models#/$defs/DriveFile"
+          },
+          "maxItems": 100
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "总数未知时省略，不得填 -1"
+        },
+        "has_more": {
+          "type": "boolean"
+        },
+        "next_cursor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        }
+      },
+      "required": [
+        "items",
+        "has_more"
+      ],
+      "additionalProperties": true,
+      "description": "cursor 模式结果：has_more=true 时必须有 next_cursor，has_more=false 时不得有",
+      "if": {
+        "properties": {
+          "has_more": {
+            "const": true
+          }
+        },
+        "required": [
+          "has_more"
+        ]
+      },
+      "then": {
+        "required": [
+          "next_cursor"
+        ]
+      },
+      "else": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "next_cursor"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "CloudDriveFileResolveGetMetadataInput": {
+      "type": "object",
+      "properties": {
+        "file_id": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Id"
+        },
+        "cloud_resource_id": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Id"
+        }
+      },
+      "required": [
+        "file_id"
+      ],
+      "additionalProperties": false
+    },
+    "CloudDriveFileResolveGetMetadataOutput": {
+      "$ref": "urn:tvmax:schema:host-capability/models#/$defs/DriveFile"
+    },
+    "CloudDriveFileResolveGetPlaybackInput": {
+      "type": "object",
+      "properties": {
+        "file_id": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Id"
+        },
+        "cloud_resource_id": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Id"
+        },
+        "prefer_transcode": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "file_id"
+      ],
+      "additionalProperties": false
+    },
+    "CloudDriveFileResolveGetPlaybackOutput": {
+      "$ref": "urn:tvmax:schema:host-capability/models#/$defs/DrivePlaybackCapability"
+    },
+    "ProxyRequestOpenInput": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/HttpUri"
+        },
+        "purpose": {
+          "enum": [
+            "media",
+            "subtitle",
+            "image"
+          ]
+        }
+      },
+      "required": [
+        "url",
+        "purpose"
+      ],
+      "additionalProperties": false
+    },
+    "ProxyRequestOpenOutput": {
+      "type": "object",
+      "properties": {
+        "proxy_handle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "expires_at": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Timestamp"
+        }
+      },
+      "required": [
+        "proxy_handle"
+      ],
+      "additionalProperties": false
+    },
+    "ProxyRequestCloseInput": {
+      "type": "object",
+      "properties": {
+        "proxy_handle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        }
+      },
+      "required": [
+        "proxy_handle"
+      ],
+      "additionalProperties": false
+    },
+    "ProxyRequestCloseOutput": {
+      "type": "object",
+      "properties": {
+        "closed": {
+          "const": true
+        }
+      },
+      "required": [
+        "closed"
+      ],
+      "additionalProperties": false
+    },
+    "CapabilityRequest": {
+      "type": "object",
+      "properties": {
+        "capability": {
+          "$ref": "#/$defs/CapabilityId"
+        },
+        "operation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "account_handle": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Id"
+        },
+        "input": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "capability",
+        "operation",
+        "input"
+      ],
+      "additionalProperties": false,
+      "description": "不含 request_id 与 source_id（来自 JSON-RPC id 与 params.context）",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "capability": {
+                "const": "http.request"
+              },
+              "operation": {
+                "const": "request"
+              }
+            },
+            "required": [
+              "capability",
+              "operation"
+            ]
+          },
+          "then": {
+            "properties": {
+              "input": {
+                "$ref": "#/$defs/HttpRequestRequestInput"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "capability": {
+                "const": "http.request"
+              },
+              "operation": {
+                "const": "batch"
+              }
+            },
+            "required": [
+              "capability",
+              "operation"
+            ]
+          },
+          "then": {
+            "properties": {
+              "input": {
+                "$ref": "#/$defs/HttpRequestBatchInput"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "capability": {
+                "const": "http.request"
+              }
+            },
+            "required": [
+              "capability"
+            ]
+          },
+          "then": {
+            "properties": {
+              "operation": {
+                "enum": [
+                  "request",
+                  "batch"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "capability": {
+                "const": "session.cookie.read"
+              },
+              "operation": {
+                "const": "get"
+              }
+            },
+            "required": [
+              "capability",
+              "operation"
+            ]
+          },
+          "then": {
+            "properties": {
+              "input": {
+                "$ref": "#/$defs/SessionCookieReadGetInput"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "capability": {
+                "const": "session.cookie.read"
+              }
+            },
+            "required": [
+              "capability"
+            ]
+          },
+          "then": {
+            "properties": {
+              "operation": {
+                "enum": [
+                  "get"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "capability": {
+                "const": "session.cookie.write"
+              },
+              "operation": {
+                "const": "set"
+              }
+            },
+            "required": [
+              "capability",
+              "operation"
+            ]
+          },
+          "then": {
+            "properties": {
+              "input": {
+                "$ref": "#/$defs/SessionCookieWriteSetInput"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "capability": {
+                "const": "session.cookie.write"
+              },
+              "operation": {
+                "const": "delete"
+              }
+            },
+            "required": [
+              "capability",
+              "operation"
+            ]
+          },
+          "then": {
+            "properties": {
+              "input": {
+                "$ref": "#/$defs/SessionCookieWriteDeleteInput"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "capability": {
+                "const": "session.cookie.write"
+              }
+            },
+            "required": [
+              "capability"
+            ]
+          },
+          "then": {
+            "properties": {
+              "operation": {
+                "enum": [
+                  "set",
+                  "delete"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "capability": {
+                "const": "source.secret.read"
+              },
+              "operation": {
+                "const": "get"
+              }
+            },
+            "required": [
+              "capability",
+              "operation"
+            ]
+          },
+          "then": {
+            "properties": {
+              "input": {
+                "$ref": "#/$defs/SourceSecretReadGetInput"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "capability": {
+                "const": "source.secret.read"
+              }
+            },
+            "required": [
+              "capability"
+            ]
+          },
+          "then": {
+            "properties": {
+              "operation": {
+                "enum": [
+                  "get"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "capability": {
+                "const": "storage.read"
+              },
+              "operation": {
+                "const": "read"
+              }
+            },
+            "required": [
+              "capability",
+              "operation"
+            ]
+          },
+          "then": {
+            "properties": {
+              "input": {
+                "$ref": "#/$defs/StorageReadReadInput"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "capability": {
+                "const": "storage.read"
+              },
+              "operation": {
+                "const": "list"
+              }
+            },
+            "required": [
+              "capability",
+              "operation"
+            ]
+          },
+          "then": {
+            "properties": {
+              "input": {
+                "$ref": "#/$defs/StorageReadListInput"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "capability": {
+                "const": "storage.read"
+              }
+            },
+            "required": [
+              "capability"
+            ]
+          },
+          "then": {
+            "properties": {
+              "operation": {
+                "enum": [
+                  "read",
+                  "list"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "capability": {
+                "const": "storage.write"
+              },
+              "operation": {
+                "const": "write"
+              }
+            },
+            "required": [
+              "capability",
+              "operation"
+            ]
+          },
+          "then": {
+            "properties": {
+              "input": {
+                "$ref": "#/$defs/StorageWriteWriteInput"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "capability": {
+                "const": "storage.write"
+              },
+              "operation": {
+                "const": "delete"
+              }
+            },
+            "required": [
+              "capability",
+              "operation"
+            ]
+          },
+          "then": {
+            "properties": {
+              "input": {
+                "$ref": "#/$defs/StorageWriteDeleteInput"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "capability": {
+                "const": "storage.write"
+              }
+            },
+            "required": [
+              "capability"
+            ]
+          },
+          "then": {
+            "properties": {
+              "operation": {
+                "enum": [
+                  "write",
+                  "delete"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "capability": {
+                "const": "cloud_drive.accounts.list"
+              },
+              "operation": {
+                "const": "list_authorized"
+              }
+            },
+            "required": [
+              "capability",
+              "operation"
+            ]
+          },
+          "then": {
+            "properties": {
+              "input": {
+                "$ref": "#/$defs/CloudDriveAccountsListListAuthorizedInput"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "capability": {
+                "const": "cloud_drive.accounts.list"
+              }
+            },
+            "required": [
+              "capability"
+            ]
+          },
+          "then": {
+            "properties": {
+              "operation": {
+                "enum": [
+                  "list_authorized"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "capability": {
+                "const": "cloud_drive.share.read"
+              },
+              "operation": {
+                "const": "register_share"
+              }
+            },
+            "required": [
+              "capability",
+              "operation"
+            ]
+          },
+          "then": {
+            "properties": {
+              "input": {
+                "$ref": "#/$defs/CloudDriveShareReadRegisterShareInput"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "capability": {
+                "const": "cloud_drive.share.read"
+              },
+              "operation": {
+                "const": "list_files"
+              }
+            },
+            "required": [
+              "capability",
+              "operation"
+            ]
+          },
+          "then": {
+            "properties": {
+              "input": {
+                "$ref": "#/$defs/CloudDriveShareReadListFilesInput"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "capability": {
+                "const": "cloud_drive.share.read"
+              }
+            },
+            "required": [
+              "capability"
+            ]
+          },
+          "then": {
+            "properties": {
+              "operation": {
+                "enum": [
+                  "register_share",
+                  "list_files"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "capability": {
+                "const": "cloud_drive.file.resolve"
+              },
+              "operation": {
+                "const": "get_metadata"
+              }
+            },
+            "required": [
+              "capability",
+              "operation"
+            ]
+          },
+          "then": {
+            "properties": {
+              "input": {
+                "$ref": "#/$defs/CloudDriveFileResolveGetMetadataInput"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "capability": {
+                "const": "cloud_drive.file.resolve"
+              },
+              "operation": {
+                "const": "get_playback"
+              }
+            },
+            "required": [
+              "capability",
+              "operation"
+            ]
+          },
+          "then": {
+            "properties": {
+              "input": {
+                "$ref": "#/$defs/CloudDriveFileResolveGetPlaybackInput"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "capability": {
+                "const": "cloud_drive.file.resolve"
+              }
+            },
+            "required": [
+              "capability"
+            ]
+          },
+          "then": {
+            "properties": {
+              "operation": {
+                "enum": [
+                  "get_metadata",
+                  "get_playback"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "capability": {
+                "const": "proxy.request"
+              },
+              "operation": {
+                "const": "open"
+              }
+            },
+            "required": [
+              "capability",
+              "operation"
+            ]
+          },
+          "then": {
+            "properties": {
+              "input": {
+                "$ref": "#/$defs/ProxyRequestOpenInput"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "capability": {
+                "const": "proxy.request"
+              },
+              "operation": {
+                "const": "close"
+              }
+            },
+            "required": [
+              "capability",
+              "operation"
+            ]
+          },
+          "then": {
+            "properties": {
+              "input": {
+                "$ref": "#/$defs/ProxyRequestCloseInput"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "capability": {
+                "const": "proxy.request"
+              }
+            },
+            "required": [
+              "capability"
+            ]
+          },
+          "then": {
+            "properties": {
+              "operation": {
+                "enum": [
+                  "open",
+                  "close"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "capability": {
+                "const": "cloud_drive.file.resolve"
+              }
+            },
+            "required": [
+              "capability"
+            ]
+          },
+          "then": {
+            "required": [
+              "account_handle"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "capability": {
+                "enum": [
+                  "cloud_drive.share.read",
+                  "cloud_drive.file.resolve"
+                ]
+              }
+            },
+            "required": [
+              "capability"
+            ]
+          },
+          "then": {},
+          "else": {
+            "not": {
+              "required": [
+                "account_handle"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "CapabilityResult": {
+      "type": "object",
+      "properties": {
+        "output": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": false,
+      "description": "output 按请求的 capability/operation 取 x-operations 中的 output Schema 校验"
+    },
+    "HostCapabilityInvokeRequest": {
+      "type": "object",
+      "properties": {
+        "params": {
+          "type": "object",
+          "properties": {
+            "context": {
+              "$ref": "urn:tvmax:schema:common/primitives#/$defs/PluginCapabilityContext"
+            },
+            "input": {
+              "$ref": "urn:tvmax:schema:host-capability/models#/$defs/CapabilityRequest"
+            }
+          },
+          "required": [
+            "context",
+            "input"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "params"
+      ],
+      "additionalProperties": false,
+      "description": "插件→Host 的能力调用载荷（WASM ABI，不是 method；能力 id 见 CapabilityId）"
+    },
+    "CapabilityAuditEvent": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Id"
+        },
+        "occurred_at": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Timestamp"
+        },
+        "plugin_id": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/PluginId"
+        },
+        "source_kind": {
+          "enum": [
+            "",
+            "vod",
+            "live"
+          ]
+        },
+        "source_id": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "capability_id": {
+          "$ref": "#/$defs/CapabilityId"
+        },
+        "operation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "event": {
+          "enum": [
+            "drive_account_revoked",
+            "untrusted_code_confirmed",
+            "invoked",
+            "denied",
+            "failed"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1024
+        }
+      },
+      "required": [
+        "id",
+        "occurred_at",
+        "plugin_id",
+        "event"
+      ],
+      "additionalProperties": false,
+      "description": "不记录输入值",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "event": {
+                "const": "invoked"
+              }
+            },
+            "required": [
+              "event"
+            ]
+          },
+          "then": {
+            "required": [
+              "capability_id",
+              "operation"
+            ],
+            "properties": {
+              "capability_id": {
+                "enum": [
+                  "source.secret.read",
+                  "cloud_drive.accounts.list",
+                  "cloud_drive.share.read",
+                  "cloud_drive.file.resolve"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "event": {
+                "enum": [
+                  "denied",
+                  "failed"
+                ]
+              }
+            },
+            "required": [
+              "event"
+            ]
+          },
+          "then": {
+            "required": [
+              "capability_id",
+              "operation"
+            ]
+          }
+        }
+      ]
+    },
+    "PlaybackSessionDTO": {
+      "type": "object",
+      "properties": {
+        "session_id": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Id"
+        },
+        "media_url": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048,
+          "pattern": "^http://127\\.0\\.0\\.1:[0-9]{1,5}/",
+          "description": "仅 Host 管理的 loopback 播放入口"
+        },
+        "expires_at": {
+          "$ref": "urn:tvmax:schema:common/primitives#/$defs/Timestamp"
+        },
+        "state": {
+          "enum": [
+            "preparing",
+            "ready",
+            "playing",
+            "buffering",
+            "switching",
+            "failed",
+            "expired",
+            "stopped"
+          ]
+        },
+        "media_type": {
+          "enum": [
+            "vod",
+            "live",
+            "local"
+          ]
+        }
+      },
+      "required": [
+        "session_id",
+        "media_url",
+        "expires_at",
+        "state",
+        "media_type"
+      ],
+      "additionalProperties": false,
+      "description": "不得加入原始 URL、Cookie、Authorization、Header 或网盘 Token"
+    },
+    "SourceRef": {
+      "type": "string",
+      "format": "source-ref",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "引用型绑定（ADR-001 / §22.3）：值是本插件拥有的、已启用的 SourceInstance id；不是 Source 配置副本，也不是凭证。声明方式为 plugin_config_schema 中 type:string + format:source-ref；安装期校类型与格式，启用/写入期再校归属与启用态。",
+      "x-ref-binding": "_source_id"
+    },
+    "HttpRequestBatchInput": {
+      "type": "object",
+      "properties": {
+        "requests": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/HttpRequestRequestInput"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "requests"
+      ],
+      "additionalProperties": false,
+      "description": "Host 并行执行全部请求（插件 WASM 单线程无法真并行），结果同序返回"
+    },
+    "HttpRequestBatchOutput": {
+      "type": "object",
+      "properties": {
+        "results": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "elapsed_ms": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "status": {
+                "type": "integer"
+              },
+              "headers": {
+                "$ref": "urn:tvmax:schema:common/primitives#/$defs/Headers"
+              },
+              "body_base64": {
+                "type": "string"
+              },
+              "final_url": {
+                "type": "string"
+              },
+              "error": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "message"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "ok",
+              "elapsed_ms"
+            ],
+            "additionalProperties": true
+          }
+        }
+      },
+      "required": [
+        "results"
+      ],
+      "additionalProperties": false,
+      "description": "单条失败不影响其余；elapsed_ms 为 Host 实测耗时"
+    }
+  }
+}
