@@ -1,8 +1,0 @@
-{
-  "description": "storage-read-output",
-  "schema": "urn:tvmax:schema:host-capability/models#/$defs/StorageReadReadOutput",
-  "instance": {
-    "data_base64": "aGVsbG8=",
-    "eof": true
-  }
-}

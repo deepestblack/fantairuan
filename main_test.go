@@ -12,7 +12,6 @@ import (
 	"testing"
 
 	"github.com/deepestblack/fantairuan/generated/go/protocol"
-	vodconformance "github.com/deepestblack/fantairuan/internal/conformance/vod"
 	"github.com/deepestblack/fantairuan/sdk/spider"
 )
 
@@ -305,7 +304,7 @@ func TestNetdiskSourceKeepsCapabilityBoundary(t *testing.T) {
 }
 
 func TestManifestMatchesPlugin(t *testing.T) {
-	vodconformance.ValidateManifestFile(t, "manifest.json")
+	validateManifestFile(t, "manifest.json")
 	raw, err := os.ReadFile("manifest.json")
 	if err != nil {
 		t.Fatalf("read manifest: %v", err)

@@ -108,7 +108,7 @@ Manifest/Schema 一致性校验，不依赖真实站点。
 | `scripts/build.sh` | 构建 WASM 并打包发布文件 |
 | `sdk/` | TVMax 插件 SDK（随仓库附带，便于独立构建） |
 | `generated/go/` | 由 Schema 生成的协议与领域类型 |
-| `internal/`、`schemas/`、`examples/` | 协议校验、一致性测试与 Schema 夹具 |
+| `schemas/` | 插件 Manifest 校验所需的 TVMax Schema |
 
 ## 免责声明
 

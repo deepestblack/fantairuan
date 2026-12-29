@@ -1,9 +1,0 @@
-{
-  "description": "pattern 的 $ 只匹配字符串末尾，不匹配末尾换行之前（与 Go、ECMAScript 一致）",
-  "schema": "urn:tvmax:schema:common/primitives#/$defs/PluginId",
-  "instance": "com.example.foo\n",
-  "expect": {
-    "keyword": "pattern",
-    "path": ""
-  }
-}
